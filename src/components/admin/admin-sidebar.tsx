@@ -28,8 +28,8 @@ const GROUPS: { label: string; items: Item[] }[] = [
     { label: "Relationship Vault", href: "#", available: false, phase: 2 },
   ] },
   { label: "Academy", items: [
-    { label: "Course Manager", href: "#", available: false, phase: 2 },
-    { label: "Quiz Builder", href: "#", available: false, phase: 2 },
+    { label: "Course Manager", href: "/admin/academy", available: true },
+    { label: "Quiz Builder", href: "/admin/academy", available: true },
   ] },
   { label: "Mentor settings", items: [
     { label: "Mentor Profile & Consent", href: "/admin/mentor/consent", available: true },

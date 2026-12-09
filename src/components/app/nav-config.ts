@@ -24,12 +24,12 @@ export function navGroups(assistantName: string): NavGroup[] {
     {
       label: "Learning",
       items: [
-        i("academy", "Academy", "/app/academy", GraduationCap, 2),
+        i("academy", "Academy", "/app/academy", GraduationCap, 2, true),
         i("principles", "Principles Library", "/app/principles", BookOpenCheck, 1, true),
         i("cases", "Case Study Vault", "/app/case-studies", Archive, 2),
         i("concepts", "Concept Explorer", "/app/concepts", Network, 2),
         i("frameworks", "Frameworks & Playbooks", "/app/frameworks", Workflow, 2),
-        i("progress", "My Learning Progress", "/app/progress", LineChart, 2),
+        i("progress", "My Learning Progress", "/app/progress", LineChart, 2, true),
       ],
     },
     {
