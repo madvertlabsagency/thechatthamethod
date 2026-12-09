@@ -6,8 +6,8 @@ import { SignupForm } from "./signup-form";
 
 export const metadata = { title: "Register" };
 
-export default async function SignupPage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
-  const { invite } = await searchParams;
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ invite?: string; email?: string }> }) {
+  const { invite, email } = await searchParams;
   const flags = await getFlags();
   if (!flags.publicSignup && !invite) {
     return (
@@ -22,7 +22,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   }
   return (
     <AuthShell title="Create your account" subtitle="Apna workspace banayein aur mentor se baat shuru karein." footer={<>Pehle se account hai? <Link className="text-fg hover:underline" href="/login">Sign in</Link></>}>
-      <SignupForm invite={invite} />
+      <SignupForm invite={invite} email={email} />
     </AuthShell>
   );
 }

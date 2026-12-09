@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { Mic, MicOff, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,21 +17,23 @@ type SpeechRecognitionLike = {
  * Recording only starts on an explicit press, shows a visible indicator, and stops on
  * release/click. Full voice conversation (TTS playback, interruption) arrives in Phase 2.
  */
+const noopSubscribe = () => () => {};
+function speechSupported(): boolean {
+  const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+  return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
+}
+
 export function VoiceInput({ onTranscript, onStateChange, size = "lg", lang = "ur-PK" }: {
   onTranscript: (text: string, final: boolean) => void;
   onStateChange?: (s: "idle" | "listening" | "error") => void;
   size?: "lg" | "sm";
   lang?: string;
 }) {
-  const [supported, setSupported] = useState<boolean | null>(null);
+  const supported = useSyncExternalStore(noopSubscribe, speechSupported, () => null);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const rec = useRef<SpeechRecognitionLike | null>(null);
 
-  useEffect(() => {
-    const w = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
-    setSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
-  }, []);
 
   function start() {
     const w = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };

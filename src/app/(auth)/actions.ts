@@ -64,7 +64,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const flags = await getFlags();
   const svc = createServiceClient();
 
-  let invitation: { id: string; organization_id: string; role: string } | null = null;
+  let invitation: { id: string; organization_id: string | null; role: string } | null = null;
   if (parsed.data.invite) {
     const tokenHash = createHash("sha256").update(parsed.data.invite).digest("hex");
     const { data } = await svc
@@ -88,9 +88,11 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   });
   if (error) return { error: error.message.includes("registered") ? "Yeh email pehle se registered hai." : "Account nahi ban saka. Dobara try karein." };
   if (invitation && data.user) {
-    await svc.from("organization_members").upsert({ organization_id: invitation.organization_id, user_id: data.user.id, role: invitation.role });
+    if (invitation.organization_id) {
+      await svc.from("organization_members").upsert({ organization_id: invitation.organization_id, user_id: data.user.id, role: invitation.role });
+    }
     await svc.from("invitations").update({ accepted_at: new Date().toISOString() }).eq("id", invitation.id);
-    await audit({ actorId: data.user.id, action: "invitation.accepted", targetType: "organization", targetId: invitation.organization_id });
+    await audit({ actorId: data.user.id, action: "invitation.accepted", targetType: "invitation", targetId: invitation.id });
   }
   if (data.session) redirect("/app");
   return { ok: "Account ban gaya. Email verify karne ke liye inbox mein link check karein." };
