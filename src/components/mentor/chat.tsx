@@ -148,10 +148,12 @@ export function MentorChat(props: Props) {
 
   const empty = messages.length === 0;
 
+  const hasPortrait = Object.keys(props.portraits).length > 0;
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] flex-col md:h-dvh">
+    <div className="flex h-[calc(100dvh-3.5rem)] md:h-dvh">
+    <div className="flex min-w-0 flex-1 flex-col">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 md:px-6">
+      <div className="flex flex-wrap items-center gap-2 border-b border-cyan/15 bg-[#04102b]/40 px-4 py-2.5 backdrop-blur md:px-6">
         <div className="flex items-center gap-2">
           <MentorPresence state={presence} portraits={props.portraits} name={props.mentorName} size="sm" />
           <div>
@@ -195,8 +197,8 @@ export function MentorChat(props: Props) {
           )}
           {empty && (
             <div className="flex flex-col items-center pt-6 text-center">
-              <MentorPresence state="welcome" portraits={props.portraits} name={props.mentorName} size="md" />
-              <h1 className="mt-6 text-xl font-semibold tracking-tight">Ask Before You Act</h1>
+              <MentorPresence state="welcome" portraits={props.portraits} name={props.mentorName} size="md" className={hasPortrait ? "xl:hidden" : undefined} />
+              <h1 className="mt-6 font-display text-3xl font-extrabold tracking-tight"><span className="text-metal">Ask Before</span> <span className="text-electric">You Act</span></h1>
               <p className="mt-2 max-w-md text-sm text-fg-2">Apna sawal, decision ya problem likhein. Mentor approved principles retrieve kar ke jawab dega aur har mentor-specific baat ka source batayega.</p>
             </div>
           )}
@@ -205,7 +207,7 @@ export function MentorChat(props: Props) {
               <motion.li key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
                 {m.role === "user" ? (
                   <div className="flex justify-end">
-                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-surface-2 px-4 py-2.5 text-[15px] leading-relaxed" dir="auto">{m.content}</div>
+                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md border border-cyan/25 bg-[linear-gradient(135deg,rgba(47,107,255,0.35),rgba(34,211,238,0.12))] px-4 py-2.5 text-[15px] leading-relaxed shadow-[0_8px_30px_-12px_rgba(34,211,238,0.5)]" dir="auto">{m.content}</div>
                   </div>
                 ) : (
                   <AssistantMessage message={m} speaking={speakingId === m.id} onSpeak={() => speakMessage(m.id, m.content)} onStop={stopVoice} />
@@ -219,7 +221,7 @@ export function MentorChat(props: Props) {
       </div>
 
       {/* Composer */}
-      <div className="border-t border-line bg-bg/70 px-4 py-3 backdrop-blur md:px-6">
+      <div className="border-t border-cyan/15 bg-[#04102b]/50 px-4 py-3 backdrop-blur md:px-6">
         <form
           className="mx-auto flex max-w-3xl items-end gap-2"
           onSubmit={(e) => { e.preventDefault(); void send(input); }}
@@ -254,6 +256,18 @@ export function MentorChat(props: Props) {
         </p>
       </div>
     </div>
+    {hasPortrait && (
+      <aside aria-label="Mentor" className="relative hidden w-[22rem] shrink-0 flex-col items-center justify-end overflow-hidden border-l border-cyan/15 bg-[linear-gradient(180deg,rgba(47,107,255,0.18),rgba(3,10,31,0.2))] xl:flex">
+        <div aria-hidden className="absolute left-1/2 top-1/3 size-80 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.4),transparent_70%)] blur-2xl" />
+        <div className="glass absolute left-4 right-4 top-5 rounded-2xl px-4 py-3">
+          <p className="font-display text-base font-bold">{props.mentorName}</p>
+          <div className="glow-line mt-1.5 w-16" />
+          <p className="mt-1.5 text-[11px] leading-snug text-fg-2">AI mentor grounded in approved teachings. Replies are AI-generated.</p>
+        </div>
+        <MentorPresence state={presence} portraits={props.portraits} name={props.mentorName} size="lg" className="h-[34rem] w-[22rem] md:h-[34rem] md:w-[22rem]" />
+      </aside>
+    )}
+    </div>
   );
 }
 
@@ -263,7 +277,7 @@ function AssistantMessage({ message, speaking, onSpeak, onStop }: { message: UIM
   const [rated, setRated] = useState<string | null>(null);
   const generated = message.generation === "ai";
   return (
-    <div className="group">
+    <div className="group glass rounded-2xl rounded-tl-md px-4 py-3">
       <div className="mb-1.5 flex items-center gap-2">
         {message.generation && message.generation !== "ai" && (
           <Badge tone="warning">{message.generation === "budget_fallback" ? "Budget limit: retrieval only" : message.generation === "error" ? "Generation failed: retrieval only" : "Retrieval only, not AI-generated"}</Badge>

@@ -9,10 +9,10 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-[#5558e8] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,0_8px_24px_-8px_rgba(99,102,241,0.6)] hover:bg-[#4f46e5]",
-        secondary: "bg-surface-2 text-fg border border-line hover:border-line-strong hover:bg-[#20273f]",
+          "bg-[linear-gradient(100deg,#22d3ee_0%,#60a5fa_55%,#a78bfa_100%)] font-semibold text-[#04102b] shadow-[0_0_0_1px_rgba(255,255,255,0.25)_inset,0_10px_30px_-8px_rgba(34,211,238,0.65)] hover:brightness-110",
+        secondary: "glass text-fg hover:border-line-strong hover:bg-white/[0.06]",
         ghost: "text-fg-2 hover:text-fg hover:bg-white/[0.04]",
-        outline: "border border-line-strong text-fg hover:bg-white/[0.04]",
+        outline: "border border-cyan/40 bg-white/[0.03] text-fg backdrop-blur hover:bg-white/[0.07] hover:border-cyan/70",
         danger: "bg-critical/15 text-critical border border-critical/30 hover:bg-critical/25",
         link: "text-indigo-soft underline-offset-4 hover:underline px-0",
       },

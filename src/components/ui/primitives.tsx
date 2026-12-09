@@ -2,12 +2,12 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export function Surface({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-xl border border-line bg-surface/70", className)} {...p} />;
+  return <div className={cn("glass rounded-2xl", className)} {...p} />;
 }
 
 const tones = {
   neutral: "bg-white/[0.04] text-fg-2 border-line",
-  indigo: "bg-indigo/12 text-[#a5b4fc] border-indigo/25",
+  indigo: "bg-indigo/15 text-[#93c5fd] border-indigo/35",
   violet: "bg-violet/12 text-[#c4b5fd] border-violet/25",
   cyan: "bg-cyan/10 text-cyan border-cyan/25",
   success: "bg-success/10 text-success border-success/25",

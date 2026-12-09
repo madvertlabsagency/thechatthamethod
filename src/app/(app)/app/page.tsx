@@ -25,7 +25,7 @@ export default async function CommandCenter() {
     supabase.from("conversations").select("id, title, last_message_at, business_id").order("last_message_at", { ascending: false, nullsFirst: false }).limit(4),
   ]);
   const biz = (businesses ?? []) as BusinessRow[];
-  const greeting = `Assalamualaikum, ${firstName(user.displayName)}. Aaj business mein kya chal raha hai? Koi decision discuss karna hai, koi problem solve karni hai, ya kuch naya seekhna hai?`;
+  const greeting = "Aaj business mein kya chal raha hai? Koi decision discuss karna hai, koi problem solve karni hai, ya kuch naya seekhna hai?";
 
   // Deterministic recommended actions from real profile state (no AI, no invented data)
   const actions: { title: string; detail: string; href: string }[] = [];
@@ -38,7 +38,7 @@ export default async function CommandCenter() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
-      <CommandComposer greeting={greeting} businesses={biz.map((b) => ({ id: b.id, brand_name: b.brand_name, is_demo: b.is_demo }))} portraits={mentor.portraits} mentorName={mentor.mentorName} />
+      <CommandComposer greetingName={firstName(user.displayName)} mentorTitle={mentor.branded ? mentor.title : undefined} greeting={greeting} businesses={biz.map((b) => ({ id: b.id, brand_name: b.brand_name, is_demo: b.is_demo }))} portraits={mentor.portraits} mentorName={mentor.mentorName} />
 
       <div className="mt-12 grid gap-5 lg:grid-cols-3">
         <Surface className="p-5 lg:col-span-2">

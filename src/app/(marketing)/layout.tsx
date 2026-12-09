@@ -9,7 +9,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
   return (
     <div className="relative min-h-dvh overflow-x-clip">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[720px] bg-[radial-gradient(60%_50%_at_50%_0%,rgba(99,102,241,0.18),transparent_70%)]" />
-      <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/70 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-cyan/15 bg-[#04102b]/60 shadow-[0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl">
         <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
           <Logo />
           <ul className="hidden items-center gap-6 text-sm text-fg-2 md:flex">

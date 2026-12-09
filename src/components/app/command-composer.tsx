@@ -17,8 +17,10 @@ const STARTERS: { label: string; prompt: string; needsBusiness?: boolean }[] = [
   { label: "Challenge my new product idea", prompt: "Mere naye product idea ko challenge karein. Pehle idea ke baare mein sawal poochein, phir validation ke liye risks aur tests batayein." },
 ];
 
-export function CommandComposer({ greeting, businesses, portraits, mentorName }: {
+export function CommandComposer({ greetingName, greeting, businesses, portraits, mentorName, mentorTitle }: {
+  greetingName: string;
   greeting: string;
+  mentorTitle?: string | null;
   businesses: { id: string; brand_name: string; is_demo: boolean }[];
   portraits: Partial<Record<PresenceState, string>>;
   mentorName: string;
@@ -37,15 +39,20 @@ export function CommandComposer({ greeting, businesses, portraits, mentorName }:
   };
 
   return (
-    <section aria-labelledby="greeting" className="grid items-end gap-8 md:grid-cols-[auto_1fr]">
-      <div className="hidden justify-center md:flex">
-        <MentorPresence state={presence} portraits={portraits} name={mentorName} size="lg" />
-      </div>
-      <div className="pb-2">
+    <section aria-labelledby="greeting" className="glass-strong relative overflow-hidden rounded-3xl px-5 pt-6 md:px-10 md:pt-10">
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-[30rem] rounded-full border-t-2 border-cyan/40 [mask-image:linear-gradient(to_left,black,transparent_75%)]" />
+      <div aria-hidden className="pointer-events-none absolute right-10 top-1/3 size-80 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.35),transparent_70%)] blur-2xl" />
+      <div className="relative grid items-end gap-6 md:grid-cols-[1fr_auto]">
+      <div className="pb-8">
         <div className="mb-6 flex justify-center md:hidden">
           <MentorPresence state={presence} portraits={portraits} name={mentorName} size="md" />
         </div>
-        <h1 id="greeting" className="text-balance text-2xl font-semibold leading-snug tracking-tight md:text-[28px]">{greeting}</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan">Command Center</p>
+        <h1 id="greeting" className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
+          <span className="text-metal">Assalamualaikum,</span> <span className="text-electric">{greetingName}</span>
+        </h1>
+        <div className="glow-line mt-4 w-40" />
+        <p className="mt-4 max-w-2xl text-balance text-base text-[#dbeafe] md:text-lg">{greeting}</p>
         <form className="mt-6" onSubmit={(e) => { e.preventDefault(); go(text); }}>
           <div className="glass flex flex-col gap-3 rounded-2xl p-3 md:flex-row md:items-center">
             <VoiceInput size="lg" onTranscript={(t) => setText(t)} onStateChange={(s) => setPresence(s === "listening" ? "listening" : "welcome")} />
@@ -77,13 +84,23 @@ export function CommandComposer({ greeting, businesses, portraits, mentorName }:
             <li key={s.label}>
               <button
                 onClick={() => go(s.prompt)}
-                className="rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-[13px] text-fg-2 transition-colors hover:border-indigo/40 hover:bg-indigo/[0.06] hover:text-fg"
+                className="rounded-full border border-cyan/25 bg-white/[0.04] px-3 py-1.5 text-[13px] text-[#dbeafe] backdrop-blur transition-colors hover:border-cyan/60 hover:bg-cyan/[0.08] hover:text-fg"
               >
                 {s.label}
               </button>
             </li>
           ))}
         </ul>
+      </div>
+      <div className="relative hidden flex-col items-center md:flex">
+        <MentorPresence state={presence} portraits={portraits} name={mentorName} size="lg" className="md:h-[26rem] md:w-80" />
+        {mentorTitle !== undefined && Object.keys(portraits).length > 0 && (
+          <div className="glass absolute bottom-6 -left-16 rounded-xl px-3.5 py-2.5">
+            <p className="font-display text-sm font-bold">{mentorName}</p>
+            {mentorTitle && <p className="text-xs text-[#bfdbfe]">{mentorTitle}</p>}
+          </div>
+        )}
+      </div>
       </div>
     </section>
   );

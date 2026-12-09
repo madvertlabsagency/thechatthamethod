@@ -50,7 +50,7 @@ export function Sidebar({ assistantName, userName, email, isStaff }: { assistant
                 const active = it.available && isActive(it.href);
                 const content = (
                   <>
-                    <Icon className={cn("size-4 shrink-0", active ? "text-[#a5b4fc]" : "text-fg-3 group-hover:text-fg-2")} aria-hidden />
+                    <Icon className={cn("size-4 shrink-0", active ? "text-cyan" : "text-fg-3 group-hover:text-fg-2")} aria-hidden />
                     {!compact && <span className="truncate">{it.label}</span>}
                     {!compact && !it.available && <span className="ml-auto rounded border border-line px-1 text-[10px] text-fg-3">P{it.phase}</span>}
                   </>
@@ -64,10 +64,10 @@ export function Sidebar({ assistantName, userName, email, isStaff }: { assistant
                         title={compact ? it.label : undefined}
                         className={cn(
                           "group relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
-                          active ? "bg-white/[0.06] text-fg" : "text-fg-2 hover:bg-white/[0.03] hover:text-fg",
+                          active ? "bg-[linear-gradient(90deg,rgba(34,211,238,0.18),rgba(47,107,255,0.08))] text-fg shadow-[inset_0_0_0_1px_rgba(125,211,252,0.25)]" : "text-fg-2 hover:bg-white/[0.05] hover:text-fg",
                         )}
                       >
-                        {active && <motion.span layoutId="nav-active" className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-indigo" />}
+                        {active && <motion.span layoutId="nav-active" className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-cyan shadow-[0_0_10px_rgba(34,211,238,0.9)]" />}
                         {content}
                       </Link>
                     ) : (
@@ -127,7 +127,7 @@ export function Sidebar({ assistantName, userName, email, isStaff }: { assistant
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-bg/85 px-4 backdrop-blur md:hidden">
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-cyan/15 bg-[#04102b]/85 px-4 backdrop-blur md:hidden">
         <Link href="/app" className="flex items-center gap-2" aria-label="Command Center">
           <LogoMark className="size-6" />
           <span className="text-sm font-semibold">The Chhatta Method</span>
@@ -144,7 +144,7 @@ export function Sidebar({ assistantName, userName, email, isStaff }: { assistant
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-bg-2 md:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-cyan/15 bg-[#04102b] md:hidden"
               initial={{ x: -300 }}
               animate={{ x: 0 }}
               exit={{ x: -300 }}
@@ -164,7 +164,7 @@ export function Sidebar({ assistantName, userName, email, isStaff }: { assistant
       </AnimatePresence>
 
       {/* Desktop */}
-      <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-bg-2/60 transition-[width] duration-200 md:flex", collapsed ? "w-[60px]" : "w-64")}>
+      <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-cyan/15 bg-[#04102b]/55 backdrop-blur-xl transition-[width] duration-200 md:flex", collapsed ? "w-[60px]" : "w-64")}>
         <div className={cn("flex h-14 items-center", collapsed ? "justify-center" : "justify-between px-4")}>
           <Link href="/app" className="flex items-center gap-2.5 rounded-md" aria-label="Command Center">
             <LogoMark className="size-6" />
