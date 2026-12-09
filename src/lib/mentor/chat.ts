@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { reactionFor, type Reaction } from "./reaction";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env";
 import { getChatProvider, routeModel } from "@/lib/ai/provider";
@@ -27,7 +28,7 @@ export type ChatRequest = z.infer<typeof chatRequestSchema>;
 export type ChatEvent =
   | { type: "meta"; conversationId: string; citations: Citation[]; generation: "ai" | "retrieval_only" | "budget_fallback"; model: string | null }
   | { type: "delta"; text: string }
-  | { type: "done"; messageId: string; usedMarkers: string[]; text: string }
+  | { type: "done"; messageId: string; usedMarkers: string[]; text: string; reaction: Reaction }
   | { type: "error"; message: string };
 
 const HISTORY_LIMIT = 12;
@@ -197,6 +198,7 @@ export async function runMentorChat(opts: {
   text = stripInventedMarkers(text, citations);
   const used = usedMarkers(text, citations);
 
+  const reaction = reactionFor({ reply: text, userMessage: req.message, mode: req.mode, generation: mode });
   const { data: msg } = await svc
     .from("messages")
     .insert({
@@ -207,7 +209,7 @@ export async function runMentorChat(opts: {
       model,
       input_tokens: usage.inputTokens,
       output_tokens: usage.outputTokens,
-      metadata: { prompt_version: MENTOR_PROMPT_VERSION, route: route.tier, retrieved: items.length, used_markers: [...used] },
+      metadata: { reaction, prompt_version: MENTOR_PROMPT_VERSION, route: route.tier, retrieved: items.length, used_markers: [...used] },
     })
     .select("id")
     .single();
@@ -232,7 +234,7 @@ export async function runMentorChat(opts: {
   const { count } = await svc.from("messages").select("id", { count: "exact", head: true }).eq("conversation_id", conversationId);
   await svc.from("conversations").update({ last_message_at: new Date().toISOString(), message_count: count ?? 0 }).eq("id", conversationId);
 
-  emit({ type: "done", messageId: msg?.id ?? "", usedMarkers: [...used], text });
+  emit({ type: "done", messageId: msg?.id ?? "", usedMarkers: [...used], text, reaction });
   return { conversationId: conversationId!, messageCount: count ?? 0 };
 }
 

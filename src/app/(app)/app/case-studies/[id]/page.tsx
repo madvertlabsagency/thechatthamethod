@@ -13,7 +13,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   await requireUser();
   const supabase = await createClient();
-  const { data: c } = await supabase.from("case_studies").select("*").eq("id", id).maybeSingle();
+  const { data: c } = await supabase.from("case_studies").select("*").eq("id", id).eq("status", "published").maybeSingle();
   if (!c) notFound();
   const metrics = (c.verified_metrics ?? []) as { label: string; value: string }[];
   const facts = [["Business", c.business_name], ["Industry", c.industry], ["Market", c.market], ["Model", c.business_model], ["Stage", c.business_stage]].filter(([, v]) => v);

@@ -9,6 +9,8 @@ Migrations: `supabase/migrations/` (apply with `npx supabase db reset` locally o
 | `…0300_app` | businesses, goals, products; conversations, messages, citations, summaries, feedback, memories; flags, settings, audit logs, system jobs, notifications, deletion requests, entitlements; pricing, budgets, reservations, usage records; `reserve/finalize/release_ai_usage`; `search_knowledge`; private storage buckets |
 | `…0400_reference_data` | roles and permissions, feature flags (all off), model pricing, budget limits ($20/month global), system settings |
 | `…0500_platform_invites` | invitations may have no organization (beta sign-up permission only) |
+| `…0600_phase2` | vault read policies and column grants; `transition_knowledge` for case studies, frameworks, experiences, examples; academy categories (22), modules, lessons, progress; quizzes with hidden answer columns and `submit_quiz_attempt`; decisions; debates and debate turns |
+| `…0700_vault_edit_guard` | editing approved/published vault content returns it to editorial review; experiences and documented examples need a source to publish |
 
 ## Entity overview
 

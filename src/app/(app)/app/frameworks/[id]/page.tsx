@@ -10,7 +10,7 @@ export default async function Framework({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   await requireUser();
   const supabase = await createClient();
-  const { data: f } = await supabase.from("frameworks").select("id, name, summary, steps").eq("id", id).maybeSingle();
+  const { data: f } = await supabase.from("frameworks").select("id, name, summary, steps").eq("id", id).eq("status", "published").maybeSingle();
   if (!f) notFound();
   const steps = (f.steps as { title: string }[]) ?? [];
   return (

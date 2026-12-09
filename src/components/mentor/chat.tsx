@@ -1,8 +1,9 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowUp, Bookmark, BookmarkCheck, ThumbsDown, ThumbsUp, Flag, Loader2, Square } from "lucide-react";
+import { ArrowUp, Bookmark, BookmarkCheck, ThumbsDown, ThumbsUp, Flag, Loader2, Square, Volume2, VolumeX } from "lucide-react";
+import { speak, speechSupported, stopSpeaking } from "@/lib/voice/speech";
 import { Markdown } from "@/components/ui/markdown";
 import { Select } from "@/components/ui/form";
 import { Badge } from "@/components/ui/primitives";
@@ -48,6 +49,18 @@ export function MentorChat(props: Props) {
   const [presence, setPresence] = useState<PresenceState>("welcome");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(props.initialSaved ?? false);
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [rate, setRate] = useState(1);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const voiceRef = useRef({ autoSpeak, rate });
+  voiceRef.current = { autoSpeak, rate };
+  const lastReaction = useRef<PresenceState>("listening");
+
+  const speakMessage = useCallback((id: string, text: string) => {
+    if (speak(text, { rate: voiceRef.current.rate, onEnd: () => setSpeakingId((cur) => (cur === id ? null : cur)) })) setSpeakingId(id);
+  }, []);
+  const stopVoice = useCallback(() => { stopSpeaking(); setSpeakingId(null); }, []);
+  useEffect(() => () => stopSpeaking(), []);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const sentAuto = useRef(false);
@@ -63,6 +76,8 @@ export function MentorChat(props: Props) {
       setError(null);
       setBusy(true);
       setPresence("thinking");
+      stopSpeaking();
+      setSpeakingId(null);
       setInput("");
       const userMsg: UIMessage = { id: `u-${Date.now()}`, role: "user", content: message };
       const asstId = `a-${Date.now()}`;
@@ -101,7 +116,10 @@ export function MentorChat(props: Props) {
               setPresence("teaching");
               setMessages((m) => m.map((x) => (x.id === asstId ? { ...x, content: x.content + ev.text } : x)));
             } else if (ev.type === "done") {
-              setMessages((m) => m.map((x) => (x.id === asstId ? { ...x, id: ev.messageId || asstId, content: ev.text, used: ev.usedMarkers, pending: false } : x)));
+              const finalId = ev.messageId || asstId;
+              setMessages((m) => m.map((x) => (x.id === asstId ? { ...x, id: finalId, content: ev.text, used: ev.usedMarkers, pending: false } : x)));
+              lastReaction.current = (ev.reaction as PresenceState) ?? "listening";
+              if (voiceRef.current.autoSpeak) speakMessage(finalId, ev.text);
             } else if (ev.type === "error") {
               throw new Error(ev.message);
             }
@@ -113,11 +131,12 @@ export function MentorChat(props: Props) {
         setMessages((m) => m.filter((x) => !(x.id === asstId && !x.content)).map((x) => (x.id === asstId ? { ...x, pending: false } : x)));
       } finally {
         setBusy(false);
-        setPresence("listening");
+        setPresence(lastReaction.current);
+        lastReaction.current = "listening";
         abortRef.current = null;
       }
     },
-    [busy, businessId, conversationId, mode, props.conversationId, router],
+    [busy, businessId, conversationId, mode, props.conversationId, router, speakMessage],
   );
 
   useEffect(() => {
@@ -152,6 +171,7 @@ export function MentorChat(props: Props) {
           <Select id="mode" value={mode} onChange={(e) => setMode(e.target.value)} className="h-8 w-auto text-xs">
             {MENTOR_MODES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
           </Select>
+          <VoiceControls autoSpeak={autoSpeak} setAutoSpeak={(v) => { setAutoSpeak(v); if (!v) stopVoice(); }} rate={rate} setRate={setRate} />
           {conversationId && (
             <button
               onClick={async () => { setSaved(!saved); await toggleSaved(conversationId, !saved); }}
@@ -188,7 +208,7 @@ export function MentorChat(props: Props) {
                     <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-surface-2 px-4 py-2.5 text-[15px] leading-relaxed" dir="auto">{m.content}</div>
                   </div>
                 ) : (
-                  <AssistantMessage message={m} />
+                  <AssistantMessage message={m} speaking={speakingId === m.id} onSpeak={() => speakMessage(m.id, m.content)} onStop={stopVoice} />
                 )}
               </motion.li>
             ))}
@@ -237,7 +257,7 @@ export function MentorChat(props: Props) {
   );
 }
 
-function AssistantMessage({ message }: { message: UIMessage }) {
+function AssistantMessage({ message, speaking, onSpeak, onStop }: { message: UIMessage; speaking: boolean; onSpeak: () => void; onStop: () => void }) {
   const citations = message.citations ?? [];
   const byMarker = Object.fromEntries(citations.map((c) => [c.marker, c]));
   const [rated, setRated] = useState<string | null>(null);
@@ -276,8 +296,55 @@ function AssistantMessage({ message }: { message: UIMessage }) {
               <Icon className="size-3.5" />
             </button>
           ))}
+          <SpeakButton speaking={speaking} onSpeak={onSpeak} onStop={onStop} />
           {rated && <span className="text-[11px] text-fg-3">Feedback saved</span>}
         </div>
+      )}
+    </div>
+  );
+}
+
+const noopSubscribe = () => () => {};
+function useSpeechSupported() {
+  return useSyncExternalStore(noopSubscribe, speechSupported, () => false);
+}
+
+function SpeakButton({ speaking, onSpeak, onStop }: { speaking: boolean; onSpeak: () => void; onStop: () => void }) {
+  const supported = useSpeechSupported();
+  if (!supported) return null;
+  return (
+    <button
+      onClick={speaking ? onStop : onSpeak}
+      className={cn("grid size-7 place-items-center rounded-md text-fg-3 hover:bg-white/[0.05] hover:text-fg", speaking && "text-indigo-soft")}
+      aria-label={speaking ? "Stop reading aloud" : "Read aloud"}
+      title={speaking ? "Stop reading aloud" : "Read aloud (device voice)"}
+    >
+      {speaking ? <Square className="size-3.5" /> : <Volume2 className="size-3.5" />}
+    </button>
+  );
+}
+
+function VoiceControls({ autoSpeak, setAutoSpeak, rate, setRate }: { autoSpeak: boolean; setAutoSpeak: (v: boolean) => void; rate: number; setRate: (v: number) => void }) {
+  const supported = useSpeechSupported();
+  if (!supported) return null;
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        onClick={() => setAutoSpeak(!autoSpeak)}
+        className="grid size-8 place-items-center rounded-md border border-line text-fg-2 hover:text-fg"
+        aria-label={autoSpeak ? "Mute spoken replies" : "Read replies aloud"}
+        aria-pressed={autoSpeak}
+        title={autoSpeak ? "Spoken replies on (device voice, not the mentor's voice)" : "Spoken replies off"}
+      >
+        {autoSpeak ? <Volume2 className="size-4 text-indigo-soft" /> : <VolumeX className="size-4" />}
+      </button>
+      {autoSpeak && (
+        <>
+          <label className="sr-only" htmlFor="voice-rate">Speech speed</label>
+          <Select id="voice-rate" value={String(rate)} onChange={(e) => setRate(Number(e.target.value))} className="h-8 w-auto text-xs">
+            {[0.8, 1, 1.2, 1.4].map((r) => <option key={r} value={r}>{r}x</option>)}
+          </Select>
+        </>
       )}
     </div>
   );

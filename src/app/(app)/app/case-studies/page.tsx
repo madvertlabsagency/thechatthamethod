@@ -12,8 +12,8 @@ export default async function CaseStudies({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   await requireUser();
   const supabase = await createClient();
-  const { data: facets } = await supabase.from("case_studies").select("industry, topic");
-  let query = supabase.from("case_studies").select("id, title, industry, topic, problem, is_hypothetical, verification_status").order("updated_at", { ascending: false }).limit(100);
+  const { data: facets } = await supabase.from("case_studies").select("industry, topic").eq("status", "published");
+  let query = supabase.from("case_studies").select("id, title, industry, topic, problem, is_hypothetical, verification_status").eq("status", "published").order("updated_at", { ascending: false }).limit(100);
   if (sp.q?.trim()) query = query.textSearch("fts", sp.q.trim(), { type: "websearch", config: "simple" });
   if (sp.industry) query = query.eq("industry", sp.industry);
   if (sp.topic) query = query.eq("topic", sp.topic);

@@ -36,8 +36,8 @@ const GROUPS: { label: string; items: Item[] }[] = [
     { label: "Mentor Profile & Consent", href: "/admin/mentor/consent", available: true },
     { label: "Approved Assets", href: "/admin/mentor/assets", available: true },
     { label: "Response Rules", href: "/admin/mentor/rules", available: true },
-    { label: "Voice Configuration", href: "#", available: false, phase: 2 },
-    { label: "AI Evaluation", href: "#", available: false, phase: 2 },
+    { label: "Voice Configuration", href: "#", available: false, phase: 4 },
+    { label: "AI Evaluation", href: "#", available: false, phase: 3 },
   ] },
   { label: "Platform", items: [
     { label: "Users & Roles", href: "/admin/users", available: true },

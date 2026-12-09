@@ -9,7 +9,7 @@ export const metadata = { title: "Frameworks & Playbooks" };
 export default async function Frameworks() {
   await requireUser();
   const supabase = await createClient();
-  const { data: rows } = await supabase.from("frameworks").select("id, name, summary, steps").order("name");
+  const { data: rows } = await supabase.from("frameworks").select("id, name, summary, steps").eq("status", "published").order("name");
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:px-8">
       <PageHeader eyebrow="Learning" title="Frameworks & Playbooks" description="Step-by-step methods approved by the mentor reviewer." />

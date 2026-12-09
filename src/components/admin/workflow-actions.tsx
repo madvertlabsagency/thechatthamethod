@@ -12,7 +12,13 @@ export function WorkflowActions({ itemType, id, allowed, helper }: { itemType: "
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ error?: string; ok?: string } | null>(null);
-  if (!allowed.length) return <p className="text-sm text-fg-3">{helper ?? "No workflow actions available for your role at this status."}</p>;
+  const feedback = (
+    <>
+      {msg?.error && <p role="alert" className="text-sm text-critical">{msg.error}</p>}
+      {msg?.ok && <p role="status" className="text-sm text-success">{msg.ok}</p>}
+    </>
+  );
+  if (!allowed.length) return <div className="space-y-2"><p className="text-sm text-fg-3">{helper ?? "No workflow actions available for your role at this status."}</p>{feedback}</div>;
   return (
     <div className="space-y-3">
       <label htmlFor={`note-${id}`} className="sr-only">Review note</label>
@@ -31,8 +37,7 @@ export function WorkflowActions({ itemType, id, allowed, helper }: { itemType: "
           </Button>
         ))}
       </div>
-      {msg?.error && <p role="alert" className="text-sm text-critical">{msg.error}</p>}
-      {msg?.ok && <p role="status" className="text-sm text-success">{msg.ok}</p>}
+      {feedback}
     </div>
   );
 }

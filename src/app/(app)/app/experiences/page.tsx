@@ -11,7 +11,7 @@ export default async function Experiences({ searchParams }: { searchParams: Prom
   const { q } = await searchParams;
   await requireUser();
   const supabase = await createClient();
-  let query = supabase.from("mentor_experiences").select("id, title, industry, summary").order("created_at", { ascending: false }).limit(100);
+  let query = supabase.from("mentor_experiences").select("id, title, industry, summary").eq("status", "published").order("created_at", { ascending: false }).limit(100);
   if (q?.trim()) query = query.textSearch("fts", q.trim(), { type: "websearch", config: "simple" });
   const { data: rows } = await query;
   return (

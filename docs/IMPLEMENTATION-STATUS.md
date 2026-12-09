@@ -34,15 +34,33 @@ Status vocabulary: **Not started** · **In progress** · **Implemented** · **Te
 | AI evaluation scenarios (12) | In progress | 6 deterministic checks pass; 6 LLM scenarios need an API key |
 | Deployment (Vercel + Supabase) | Requires credentials | not deployed |
 
+## Phase 2
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Decision Lab: 13 decision types, rule-based readiness (no percentages), risks, tests, break-even from profile | Tested | unit tests for the rules; e2e for a not-recommended decision |
+| AI review of a decision (reasoning model, structured JSON, budget reserved) | Requires credentials | falls back to the rule-based assessment without a key |
+| Decision Journal and outcome review | Implemented | |
+| Mistake Vault (only from recorded decisions with worse or mixed outcomes) | Implemented | never invents mistakes |
+| Debate Room: structured analysis, hypothetical examples labelled, contradictions go to Knowledge Conflicts | Implemented | AI analysis **Requires credentials**; principle-only fallback without a key; approved teachings are never edited by a debate |
+| Academy: course manager, lessons linked to published principles, progress | Tested | e2e |
+| Quiz builder and server-graded quizzes (answer keys hidden by column grants) | Tested | integration + e2e |
+| Case Study Vault (filters, real vs hypothetical labels, source required to publish real cases) | Tested | integration |
+| Frameworks & Playbooks, Experience Vault (source required), Story Engine examples | Tested | integration for workflow and edit guard |
+| Editing approved/published vault content sends it back to editorial review | Tested | database trigger |
+| "Prepare a question" drafts on experiences | Implemented | copy only; nothing is sent to anyone |
+| Learning modes from a principle (teach me, quiz me, story, etc.) | Implemented | uses mentor chat modes; AI output **Requires credentials** |
+| Voice replies with the device's own voice (speed, mute, stop) | Implemented | free browser speechSynthesis; quality and Urdu voices depend on the device; not the mentor's voice |
+| Mentor reaction states after a reply | Tested | deterministic rules (warning language, mode, user thanks/progress); unit-tested |
+| Concept Explorer, Q&A library, Relationship Vault | Not started | moved to Phase 3 |
+| AI evaluation dashboard | Not started | eval suite runs from the CLI (`npm run test:eval`) |
+
 ## Later phases
 
 | Feature | Phase | Status |
 | --- | --- | --- |
-| Academy, courses, quizzes | 2 | Not started |
-| Debate room, decision lab | 2 | Not started |
-| Case studies, frameworks, Q&A library, experience and relationship vaults | 2 | Not started (tables exist) |
-| AI evaluation dashboard | 2 | Not started |
-| Business memory, decision journal | 3 | Not started (tables exist for memories) |
+| Concept Explorer, Q&A library, Relationship Vault, AI evaluation dashboard | 3 | Not started |
+| Business memory | 3 | Not started (tables exist) |
 | Manual/CSV metric imports, monitoring rules, daily briefing | 3 | Not started |
 | Shopify integration and webhooks | 4 | Not started |
 | Authorized custom voice, TTS | 5 | Not started; requires external approval |

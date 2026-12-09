@@ -8,7 +8,7 @@ export default async function Experience({ params }: { params: Promise<{ id: str
   const { id } = await params;
   await requireUser();
   const supabase = await createClient();
-  const { data: e } = await supabase.from("mentor_experiences").select("id, title, industry, summary, lessons").eq("id", id).maybeSingle();
+  const { data: e } = await supabase.from("mentor_experiences").select("id, title, industry, summary, lessons").eq("id", id).eq("status", "published").maybeSingle();
   if (!e) notFound();
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:px-8">
