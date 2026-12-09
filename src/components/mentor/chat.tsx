@@ -1,0 +1,284 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { ArrowUp, Bookmark, BookmarkCheck, ThumbsDown, ThumbsUp, Flag, Loader2, Square } from "lucide-react";
+import { Markdown } from "@/components/ui/markdown";
+import { Select } from "@/components/ui/form";
+import { Badge } from "@/components/ui/primitives";
+import { MentorPresence, type PresenceState } from "@/components/brand/mentor-presence";
+import { VoiceInput } from "@/components/brand/voice-input";
+import { CitationChip, SourcesList, type UICitation } from "./citation-chip";
+import { MENTOR_MODES } from "@/lib/mentor/modes";
+import { cn } from "@/lib/utils";
+import { sendFeedback, toggleSaved } from "@/app/(app)/app/mentor/actions";
+
+export type UIMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  generation?: string | null;
+  citations?: UICitation[];
+  used?: string[];
+  pending?: boolean;
+};
+
+type Props = {
+  conversationId?: string;
+  initialMessages: UIMessage[];
+  businesses: { id: string; brand_name: string; is_demo: boolean }[];
+  initialBusinessId?: string | null;
+  initialMode?: string;
+  initialSaved?: boolean;
+  autoSend?: string;
+  assistantName: string;
+  mentorName: string;
+  portraits: Partial<Record<PresenceState, string>>;
+  aiConfigured: boolean;
+};
+
+export function MentorChat(props: Props) {
+  const router = useRouter();
+  const [messages, setMessages] = useState<UIMessage[]>(props.initialMessages);
+  const [conversationId, setConversationId] = useState(props.conversationId);
+  const [input, setInput] = useState("");
+  const [businessId, setBusinessId] = useState<string | null>(props.initialBusinessId ?? null);
+  const [mode, setMode] = useState(props.initialMode ?? "auto");
+  const [busy, setBusy] = useState(false);
+  const [presence, setPresence] = useState<PresenceState>("welcome");
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(props.initialSaved ?? false);
+  const abortRef = useRef<AbortController | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const sentAuto = useRef(false);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages]);
+
+  const send = useCallback(
+    async (text: string) => {
+      const message = text.trim();
+      if (!message || busy) return;
+      setError(null);
+      setBusy(true);
+      setPresence("thinking");
+      setInput("");
+      const userMsg: UIMessage = { id: `u-${Date.now()}`, role: "user", content: message };
+      const asstId = `a-${Date.now()}`;
+      setMessages((m) => [...m, userMsg, { id: asstId, role: "assistant", content: "", pending: true }]);
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      let convId = conversationId;
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ conversationId, message, businessId, mode }),
+          signal: ctrl.signal,
+        });
+        if (!res.ok || !res.body) {
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j.error ?? "Request failed");
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const events = buf.split("\n\n");
+          buf = events.pop() ?? "";
+          for (const raw of events) {
+            if (!raw.startsWith("data: ")) continue;
+            const ev = JSON.parse(raw.slice(6));
+            if (ev.type === "meta") {
+              convId = ev.conversationId;
+              setConversationId(ev.conversationId);
+              setMessages((m) => m.map((x) => (x.id === asstId ? { ...x, citations: ev.citations, generation: ev.generation } : x)));
+            } else if (ev.type === "delta") {
+              setPresence("teaching");
+              setMessages((m) => m.map((x) => (x.id === asstId ? { ...x, content: x.content + ev.text } : x)));
+            } else if (ev.type === "done") {
+              setMessages((m) => m.map((x) => (x.id === asstId ? { ...x, id: ev.messageId || asstId, content: ev.text, used: ev.usedMarkers, pending: false } : x)));
+            } else if (ev.type === "error") {
+              throw new Error(ev.message);
+            }
+          }
+        }
+        if (convId && convId !== props.conversationId) router.replace(`/app/mentor/${convId}`, { scroll: false });
+      } catch (e) {
+        if ((e as Error).name !== "AbortError") setError((e as Error).message);
+        setMessages((m) => m.filter((x) => !(x.id === asstId && !x.content)).map((x) => (x.id === asstId ? { ...x, pending: false } : x)));
+      } finally {
+        setBusy(false);
+        setPresence("listening");
+        abortRef.current = null;
+      }
+    },
+    [busy, businessId, conversationId, mode, props.conversationId, router],
+  );
+
+  useEffect(() => {
+    if (props.autoSend && !sentAuto.current) {
+      sentAuto.current = true;
+      void send(props.autoSend);
+    }
+  }, [props.autoSend, send]);
+
+  const empty = messages.length === 0;
+
+  return (
+    <div className="flex h-[calc(100dvh-3.5rem)] flex-col md:h-dvh">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 md:px-6">
+        <div className="flex items-center gap-2">
+          <MentorPresence state={presence} portraits={props.portraits} name={props.mentorName} size="sm" />
+          <div>
+            <p className="text-sm font-medium leading-tight">{props.assistantName}</p>
+            <p className="text-[11px] leading-tight text-fg-3">AI interpretation of approved teachings</p>
+          </div>
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <label className="sr-only" htmlFor="business">Business</label>
+          <Select id="business" value={businessId ?? ""} onChange={(e) => setBusinessId(e.target.value || null)} className="h-8 w-auto min-w-40 text-xs">
+            <option value="">No business attached</option>
+            {props.businesses.map((b) => (
+              <option key={b.id} value={b.id}>{b.brand_name}{b.is_demo ? " (demo)" : ""}</option>
+            ))}
+          </Select>
+          <label className="sr-only" htmlFor="mode">Mentor mode</label>
+          <Select id="mode" value={mode} onChange={(e) => setMode(e.target.value)} className="h-8 w-auto text-xs">
+            {MENTOR_MODES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
+          </Select>
+          {conversationId && (
+            <button
+              onClick={async () => { setSaved(!saved); await toggleSaved(conversationId, !saved); }}
+              className="grid size-8 place-items-center rounded-md border border-line text-fg-2 hover:text-fg"
+              aria-label={saved ? "Remove from saved" : "Save conversation"}
+              aria-pressed={saved}
+            >
+              {saved ? <BookmarkCheck className="size-4 text-indigo" /> : <Bookmark className="size-4" />}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto" aria-live="polite">
+        <div className="mx-auto max-w-3xl px-4 py-8 md:px-6">
+          {!props.aiConfigured && (
+            <div className="mb-6 rounded-lg border border-warning/25 bg-warning/[0.06] px-4 py-3 text-sm text-fg-2">
+              <span className="font-medium text-warning">Retrieval-only mode.</span> AI provider configure nahi hai: mentor approved knowledge base se seedha material dikhayega, AI-generated jawab nahi.
+            </div>
+          )}
+          {empty && (
+            <div className="flex flex-col items-center pt-6 text-center">
+              <MentorPresence state="welcome" portraits={props.portraits} name={props.mentorName} size="md" />
+              <h1 className="mt-6 text-xl font-semibold tracking-tight">Ask Before You Act</h1>
+              <p className="mt-2 max-w-md text-sm text-fg-2">Apna sawal, decision ya problem likhein. Mentor approved principles retrieve kar ke jawab dega aur har mentor-specific baat ka source batayega.</p>
+            </div>
+          )}
+          <ul className="space-y-6">
+            {messages.map((m) => (
+              <motion.li key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+                {m.role === "user" ? (
+                  <div className="flex justify-end">
+                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-surface-2 px-4 py-2.5 text-[15px] leading-relaxed" dir="auto">{m.content}</div>
+                  </div>
+                ) : (
+                  <AssistantMessage message={m} />
+                )}
+              </motion.li>
+            ))}
+          </ul>
+          {error && <p role="alert" className="mt-4 rounded-lg border border-critical/25 bg-critical/[0.07] px-3 py-2 text-sm text-critical">{error}</p>}
+          <div ref={endRef} />
+        </div>
+      </div>
+
+      {/* Composer */}
+      <div className="border-t border-line bg-bg/70 px-4 py-3 backdrop-blur md:px-6">
+        <form
+          className="mx-auto flex max-w-3xl items-end gap-2"
+          onSubmit={(e) => { e.preventDefault(); void send(input); }}
+        >
+          <VoiceInput size="sm" onTranscript={(t) => setInput(t)} onStateChange={(s) => setPresence(s === "listening" ? "listening" : "welcome")} />
+          <div className="relative flex-1">
+            <label htmlFor="composer" className="sr-only">Message</label>
+            <textarea
+              id="composer"
+              dir="auto"
+              value={input}
+              maxLength={4000}
+              rows={1}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }}
+              placeholder="Apna sawal likhein… (Shift+Enter for new line)"
+              className="max-h-40 min-h-11 w-full resize-none rounded-xl border border-line bg-bg-2 px-4 py-2.5 text-[15px] leading-relaxed placeholder:text-fg-3 focus:border-indigo/50 focus:outline-none focus:ring-2 focus:ring-indigo/20"
+            />
+          </div>
+          {busy ? (
+            <button type="button" onClick={() => abortRef.current?.abort()} className="grid size-11 place-items-center rounded-xl border border-line-strong bg-surface-2" aria-label="Stop generating">
+              <Square className="size-4" />
+            </button>
+          ) : (
+            <button type="submit" disabled={!input.trim()} className="grid size-11 place-items-center rounded-xl bg-indigo text-white transition-opacity disabled:opacity-40" aria-label="Send">
+              <ArrowUp className="size-5" />
+            </button>
+          )}
+        </form>
+        <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-fg-3">
+          AI mentor ghalti kar sakta hai. Mentor-specific claims ke saath source marker hota hai; baqi AI interpretation hai.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function AssistantMessage({ message }: { message: UIMessage }) {
+  const citations = message.citations ?? [];
+  const byMarker = Object.fromEntries(citations.map((c) => [c.marker, c]));
+  const [rated, setRated] = useState<string | null>(null);
+  const generated = message.generation === "ai";
+  return (
+    <div className="group">
+      <div className="mb-1.5 flex items-center gap-2">
+        {message.generation && message.generation !== "ai" && (
+          <Badge tone="warning">{message.generation === "budget_fallback" ? "Budget limit: retrieval only" : message.generation === "error" ? "Generation failed: retrieval only" : "Retrieval only, not AI-generated"}</Badge>
+        )}
+        {generated && <Badge tone="indigo">AI-generated</Badge>}
+      </div>
+      {message.pending && !message.content ? (
+        <div className="flex items-center gap-2 text-sm text-fg-3"><Loader2 className="size-4 animate-spin" /> Approved knowledge retrieve ho rahi hai…</div>
+      ) : (
+        <div dir="auto">
+          <Markdown text={message.content} onCite={(mk) => <CitationChip citation={byMarker[mk]} />} />
+        </div>
+      )}
+      {!message.pending && <SourcesList citations={citations} used={message.used} />}
+      {!message.pending && message.id && !message.id.startsWith("a-") && (
+        <div className="mt-2 flex items-center gap-1 opacity-70 transition-opacity group-hover:opacity-100">
+          {([
+            ["helpful", ThumbsUp, "Helpful"],
+            ["not_helpful", ThumbsDown, "Not helpful"],
+            ["inaccurate", Flag, "Report inaccuracy"],
+          ] as const).map(([key, Icon, label]) => (
+            <button
+              key={key}
+              onClick={async () => { setRated(key); await sendFeedback(message.id, key); }}
+              className={cn("grid size-7 place-items-center rounded-md text-fg-3 hover:bg-white/[0.05] hover:text-fg", rated === key && "text-indigo")}
+              aria-label={label}
+              title={label}
+              aria-pressed={rated === key}
+            >
+              <Icon className="size-3.5" />
+            </button>
+          ))}
+          {rated && <span className="text-[11px] text-fg-3">Feedback saved</span>}
+        </div>
+      )}
+    </div>
+  );
+}

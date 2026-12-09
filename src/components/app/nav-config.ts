@@ -1,0 +1,59 @@
+import {
+  LayoutDashboard, MessagesSquare, FlaskConical, Swords, Lightbulb, GraduationCap, BookOpenCheck, Archive,
+  Network, Workflow, LineChart, Building2, Siren, ShoppingBag, BarChart3, Map, Calculator, TestTube2,
+  NotebookPen, ShieldAlert, Bookmark, ListChecks, Bell, Settings, type LucideIcon,
+} from "lucide-react";
+
+export type NavItem = { key: string; label: string; href: string; icon: LucideIcon; phase: number; available: boolean };
+export type NavGroup = { label: string; items: NavItem[] };
+
+/** Sidebar config. Items become available as their phase ships — unavailable items are not links. */
+export function navGroups(assistantName: string): NavGroup[] {
+  const i = (key: string, label: string, href: string, icon: LucideIcon, phase: number, available = false): NavItem => ({ key, label, href, icon, phase, available });
+  return [
+    {
+      label: "Intelligence",
+      items: [
+        i("command", "Command Center", "/app", LayoutDashboard, 1, true),
+        i("mentor", `${assistantName} — AI Mentor`, "/app/mentor", MessagesSquare, 1, true),
+        i("decision-lab", "Decision Lab", "/app/decision-lab", FlaskConical, 2),
+        i("debate", "Debate Room", "/app/debate", Swords, 2),
+        i("opportunities", "Opportunity Center", "/app/opportunities", Lightbulb, 3),
+      ],
+    },
+    {
+      label: "Learning",
+      items: [
+        i("academy", "Academy", "/app/academy", GraduationCap, 2),
+        i("principles", "Principles Library", "/app/principles", BookOpenCheck, 1, true),
+        i("cases", "Case Study Vault", "/app/case-studies", Archive, 2),
+        i("concepts", "Concept Explorer", "/app/concepts", Network, 2),
+        i("frameworks", "Frameworks & Playbooks", "/app/frameworks", Workflow, 2),
+        i("progress", "My Learning Progress", "/app/progress", LineChart, 2),
+      ],
+    },
+    {
+      label: "Business",
+      items: [
+        i("businesses", "My Businesses", "/app/businesses", Building2, 1, true),
+        i("war-room", "Business War Room", "/app/war-room", Siren, 3),
+        i("orders", "Orders Intelligence", "/app/orders", ShoppingBag, 3),
+        i("analytics", "Performance Analytics", "/app/analytics", BarChart3, 3),
+        i("strategy", "Strategy Builder", "/app/strategy", Map, 3),
+        i("simulators", "Business Simulators", "/app/simulators", Calculator, 3),
+        i("experiments", "Experiments", "/app/experiments", TestTube2, 3),
+      ],
+    },
+    {
+      label: "Personal",
+      items: [
+        i("journal", "Decision Journal", "/app/journal", NotebookPen, 2),
+        i("mistakes", "Mistake Vault", "/app/mistakes", ShieldAlert, 2),
+        i("saved", "Saved Conversations", "/app/conversations", Bookmark, 1, true),
+        i("actions", "Action Center", "/app/actions", ListChecks, 3),
+        i("notifications", "Notifications", "/app/notifications", Bell, 3),
+        i("settings", "Settings", "/app/settings", Settings, 1, true),
+      ],
+    },
+  ];
+}

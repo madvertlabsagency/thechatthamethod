@@ -1,26 +1,124 @@
 @import "tailwindcss";
+@import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
+@import "@fontsource/noto-nastaliq-urdu/arabic-600.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #080b14;
+  --bg-2: #101522;
+  --surface: #151a2d;
+  --surface-2: #1b2138;
+  --border: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.22);
+  --indigo: #6366f1;
+  --violet: #8b5cf6;
+  --cyan: #22d3ee;
+  --success: #34d399;
+  --warning: #f59e0b;
+  --critical: #f87171;
+  --text: #f8fafc;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-indigo: var(--indigo);
+  --color-violet: var(--violet);
+  --color-cyan: var(--cyan);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --color-fg: var(--text);
+  --color-fg-2: var(--text-2);
+  --color-fg-3: var(--text-3);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+
+html { color-scheme: dark; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: rgba(99, 102, 241, 0.35); }
+
+/* Urdu script: correct shaping, RTL and generous line-height for Nastaliq */
+[lang="ur"], .urdu {
+  font-family: var(--font-urdu);
+  direction: rtl;
+  line-height: 2.1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Subtle atmospheric lighting, used sparingly */
+.atmosphere {
+  background:
+    radial-gradient(60rem 30rem at 15% -10%, rgba(99, 102, 241, 0.14), transparent 60%),
+    radial-gradient(40rem 24rem at 95% 0%, rgba(139, 92, 246, 0.10), transparent 60%),
+    var(--bg);
+}
+.glass {
+  background: linear-gradient(180deg, rgba(27, 33, 56, 0.72), rgba(21, 26, 45, 0.72));
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+}
+.hairline { border-color: var(--border); }
+.text-gradient {
+  background: linear-gradient(90deg, #f8fafc 0%, #c7d2fe 55%, #a5b4fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(148,163,184,0.06) 0, rgba(148,163,184,0.14) 40px, rgba(148,163,184,0.06) 80px);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Markdown-rendered mentor answers */
+.prose-mentor { font-size: 0.95rem; line-height: 1.7; color: #e2e8f0; }
+.prose-mentor p { margin: 0.6rem 0; }
+.prose-mentor ul, .prose-mentor ol { margin: 0.5rem 0 0.5rem 1.25rem; }
+.prose-mentor ul { list-style: disc; }
+.prose-mentor ol { list-style: decimal; }
+.prose-mentor li { margin: 0.25rem 0; }
+.prose-mentor strong { color: #f8fafc; font-weight: 600; }
+.prose-mentor h3, .prose-mentor h4 { font-weight: 600; margin: 1rem 0 0.4rem; color: #f8fafc; }
+.prose-mentor code { font-family: var(--font-mono); font-size: 0.85em; background: rgba(148,163,184,0.12); padding: 0.1rem 0.3rem; border-radius: 4px; }
+.prose-mentor hr { border-color: var(--border); margin: 1rem 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
 }
