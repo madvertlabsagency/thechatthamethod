@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, MessagesSquare, FlaskConical, Swords, Lightbulb, GraduationCap, BookOpenCheck, Archive,
   Network, Workflow, LineChart, Building2, Siren, ShoppingBag, BarChart3, Map, Calculator, TestTube2,
-  NotebookPen, ShieldAlert, Bookmark, ListChecks, Bell, Settings, type LucideIcon,
+  NotebookPen, ShieldAlert, History, Bookmark, ListChecks, Bell, Settings, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { key: string; label: string; href: string; icon: LucideIcon; phase: number; available: boolean };
@@ -26,9 +26,10 @@ export function navGroups(assistantName: string): NavGroup[] {
       items: [
         i("academy", "Academy", "/app/academy", GraduationCap, 2, true),
         i("principles", "Principles Library", "/app/principles", BookOpenCheck, 1, true),
-        i("cases", "Case Study Vault", "/app/case-studies", Archive, 2),
+        i("cases", "Case Study Vault", "/app/case-studies", Archive, 2, true),
         i("concepts", "Concept Explorer", "/app/concepts", Network, 2),
-        i("frameworks", "Frameworks & Playbooks", "/app/frameworks", Workflow, 2),
+        i("frameworks", "Frameworks & Playbooks", "/app/frameworks", Workflow, 2, true),
+        i("experiences", "Experience Vault", "/app/experiences", History, 2, true),
         i("progress", "My Learning Progress", "/app/progress", LineChart, 2, true),
       ],
     },

@@ -8,7 +8,7 @@ import { transitionItem } from "@/app/admin/knowledge/actions";
 
 const DESTRUCTIVE = new Set<KnowledgeStatus>(["rejected", "withdrawn", "retired"]);
 
-export function WorkflowActions({ itemType, id, allowed, helper }: { itemType: "source" | "principle"; id: string; allowed: KnowledgeStatus[]; helper?: string }) {
+export function WorkflowActions({ itemType, id, allowed, helper }: { itemType: "source" | "principle" | "case_study" | "framework" | "experience" | "example"; id: string; allowed: KnowledgeStatus[]; helper?: string }) {
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ error?: string; ok?: string } | null>(null);

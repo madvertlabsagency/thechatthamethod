@@ -35,13 +35,14 @@ export async function updateSourceMeta(id: string, _: ActionState, form: FormDat
   return { ok: "Saved" };
 }
 
-export async function transitionItem(itemType: "source" | "principle", id: string, to: string, note?: string): Promise<ActionState> {
+export async function transitionItem(itemType: "source" | "principle" | "case_study" | "framework" | "experience" | "example", id: string, to: string, note?: string): Promise<ActionState> {
   const user = await requireRole(KNOWLEDGE_STAFF);
   const target = z.enum(KNOWLEDGE_STATUSES).parse(to);
+  z.enum(["source", "principle", "case_study", "framework", "experience", "example"]).parse(itemType);
   const supabase = await createClient();
   const { error } = await supabase.rpc("transition_knowledge", { p_item_type: itemType, p_item_id: uuid.parse(id), p_to: target, p_note: note?.slice(0, 2000) ?? null });
   if (error) return { error: error.message };
-  if (target === "published") {
+  if (target === "published" && (itemType === "source" || itemType === "principle")) {
     // Make newly published knowledge searchable (embeddings; keyword search works immediately).
     const sourceId = itemType === "source" ? id : (await supabase.from("principles").select("original_source_id").eq("id", id).single()).data?.original_source_id;
     if (sourceId) {
