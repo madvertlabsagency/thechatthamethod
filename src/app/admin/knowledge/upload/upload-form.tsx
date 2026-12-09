@@ -54,7 +54,7 @@ export function UploadForm({ maxMb }: { maxMb: number }) {
           className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition-colors", drag ? "border-indigo/60 bg-indigo/[0.06]" : "border-line-strong")}
         >
           <UploadCloud className="size-7 text-fg-3" aria-hidden />
-          <p className="mt-3 text-sm">Drag & drop files, or <button type="button" onClick={() => inputRef.current?.click()} className="text-indigo underline-offset-4 hover:underline">browse</button></p>
+          <p className="mt-3 text-sm">Drag & drop files, or <button type="button" onClick={() => inputRef.current?.click()} className="text-indigo-soft underline-offset-4 hover:underline">browse</button></p>
           <p className="mt-1 text-xs text-fg-3">PDF, DOCX, TXT, Markdown · up to {maxMb} MB each · bulk upload up to 20 files</p>
           <input ref={inputRef} type="file" multiple accept=".pdf,.docx,.txt,.md,.markdown" className="sr-only" onChange={(e) => add(e.target.files)} aria-label="Choose files" />
         </div>
@@ -115,7 +115,7 @@ export function UploadForm({ maxMb }: { maxMb: number }) {
                 <Badge tone={r.status === "queued" ? "success" : r.status === "duplicate" ? "warning" : "critical"}>{r.status}</Badge>
                 <span>{r.name}</span>
                 {r.error && <span className="text-fg-3">— {r.error}</span>}
-                {r.sourceId && <Link className="ml-auto text-indigo hover:underline" href={`/admin/knowledge/sources/${r.sourceId}`}>Open source</Link>}
+                {r.sourceId && <Link className="ml-auto text-indigo-soft hover:underline" href={`/admin/knowledge/sources/${r.sourceId}`}>Open source</Link>}
               </li>
             ))}
           </ul>

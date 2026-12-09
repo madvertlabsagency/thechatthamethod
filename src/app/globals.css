@@ -19,7 +19,7 @@
   --critical: #f87171;
   --text: #f8fafc;
   --text-2: #94a3b8;
-  --text-3: #64748b;
+  --text-3: #7c8aa0;
 }
 
 @theme inline {
@@ -30,6 +30,7 @@
   --color-line: var(--border);
   --color-line-strong: var(--border-strong);
   --color-indigo: var(--indigo);
+  --color-indigo-soft: #818cf8;
   --color-violet: var(--violet);
   --color-cyan: var(--cyan);
   --color-success: var(--success);

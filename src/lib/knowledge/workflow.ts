@@ -40,8 +40,12 @@ const MENTOR_MOVES: Array<[KnowledgeStatus[], KnowledgeStatus]> = [
   [["approved", "published"], "withdrawn"],
 ];
 
-export function allowedTransitions(from: KnowledgeStatus, actor: Actor): KnowledgeStatus[] {
+const LIVE_WITHDRAWABLE: KnowledgeStatus[] = ["editorial_review", "awaiting_mentor_approval", "requires_revision", "rejected"];
+
+/** `hasLiveVersion`: the principle has a published version still served while an edit is in review. */
+export function allowedTransitions(from: KnowledgeStatus, actor: Actor, opts: { hasLiveVersion?: boolean } = {}): KnowledgeStatus[] {
   const out = new Set<KnowledgeStatus>();
+  if (actor.mentor && opts.hasLiveVersion && LIVE_WITHDRAWABLE.includes(from)) out.add("withdrawn");
   if (actor.editor) for (const [froms, to] of EDITOR_MOVES) if (froms.includes(from)) out.add(to);
   if (actor.mentor) for (const [froms, to] of MENTOR_MOVES) if (froms.includes(from)) out.add(to);
   return [...out];

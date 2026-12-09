@@ -51,7 +51,7 @@ export default async function ReviewQueue() {
               </div>
               <p className="mt-3 text-xs text-fg-3">Source: {p.source_description ?? "—"}{p.source_reference ? ` · ${p.source_reference}` : ""}</p>
               <div className="mt-4 border-t border-line pt-4">
-                <WorkflowActions itemType="principle" id={p.id} allowed={allowedTransitions(p.status as KnowledgeStatus, { editor, mentor })} helper="Waiting for the mentor reviewer." />
+                <WorkflowActions itemType="principle" id={p.id} allowed={allowedTransitions(p.status as KnowledgeStatus, { editor, mentor }, { hasLiveVersion: Boolean(p.published_version_id) })} helper="Waiting for the mentor reviewer." />
               </div>
             </Surface>
           ))}

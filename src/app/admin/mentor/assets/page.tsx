@@ -39,6 +39,7 @@ export default async function AssetsPage() {
                   {a ? <Badge tone="success">active</Badge> : <Badge>empty</Badge>}
                 </div>
                 <div className="my-3 grid h-48 place-items-center overflow-hidden rounded-lg bg-[repeating-conic-gradient(#151a2d_0%_25%,#101522_0%_50%)] bg-[length:16px_16px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, not optimisable */}
                   {url ? <img src={url} alt={`${st} portrait`} className="h-full object-contain" /> : <span className="text-xs text-fg-3">No image</span>}
                 </div>
                 {a && <p className="mb-2 text-[11px] text-fg-3">{a.width}×{a.height} · {formatDateTime(a.created_at)}</p>}

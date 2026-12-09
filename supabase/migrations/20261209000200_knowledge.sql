@@ -531,6 +531,9 @@ begin
   if is_mentor and (
        (cur = 'awaiting_mentor_approval' and p_to in ('approved','rejected','requires_revision'))
     or (cur in ('approved','published') and p_to = 'withdrawn')
+    -- a live published version can be withdrawn even while an edit is in review
+    or (p_item_type = 'principle' and p.published_version_id is not null and p_to = 'withdrawn'
+        and cur in ('editorial_review','awaiting_mentor_approval','requires_revision','rejected'))
     or (cur = 'editorial_review' and p_to = 'requires_revision')
   ) then allowed := true; end if;
 

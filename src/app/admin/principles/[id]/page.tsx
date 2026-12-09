@@ -25,7 +25,7 @@ export default async function PrincipleDetail({ params }: { params: Promise<{ id
   ]);
   const editor = hasRole(user, EDITORS);
   const mentor = hasRole(user, ["mentor_reviewer"]);
-  const allowed = allowedTransitions(p.status as KnowledgeStatus, { editor, mentor });
+  const allowed = allowedTransitions(p.status as KnowledgeStatus, { editor, mentor }, { hasLiveVersion: Boolean(p.published_version_id) });
   const frozen = ["retired", "withdrawn", "superseded"].includes(p.status);
   const reviewers = new Map<string, string>();
   const ids = [...new Set((reviews ?? []).map((r) => r.reviewer_id).filter(Boolean))] as string[];

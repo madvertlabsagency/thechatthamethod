@@ -1,12 +1,22 @@
 {
-  "name": "scaffold",
+  "name": "the-chhatta-method",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "test:eval": "vitest run tests/eval",
+    "seed": "tsx scripts/seed.ts",
+    "admin:grant": "tsx scripts/grant-admin.ts",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

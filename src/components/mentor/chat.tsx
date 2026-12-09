@@ -159,7 +159,7 @@ export function MentorChat(props: Props) {
               aria-label={saved ? "Remove from saved" : "Save conversation"}
               aria-pressed={saved}
             >
-              {saved ? <BookmarkCheck className="size-4 text-indigo" /> : <Bookmark className="size-4" />}
+              {saved ? <BookmarkCheck className="size-4 text-indigo-soft" /> : <Bookmark className="size-4" />}
             </button>
           )}
         </div>
@@ -268,7 +268,7 @@ function AssistantMessage({ message }: { message: UIMessage }) {
             <button
               key={key}
               onClick={async () => { setRated(key); await sendFeedback(message.id, key); }}
-              className={cn("grid size-7 place-items-center rounded-md text-fg-3 hover:bg-white/[0.05] hover:text-fg", rated === key && "text-indigo")}
+              className={cn("grid size-7 place-items-center rounded-md text-fg-3 hover:bg-white/[0.05] hover:text-fg", rated === key && "text-indigo-soft")}
               aria-label={label}
               title={label}
               aria-pressed={rated === key}

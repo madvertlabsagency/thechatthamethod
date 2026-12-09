@@ -47,8 +47,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         </table>
       </Surface>
       <div className="mt-4 flex justify-between text-sm">
-        {p > 0 ? <Link className="text-indigo hover:underline" href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p - 1) })}`}>Newer</Link> : <span />}
-        {(data?.length ?? 0) > PAGE && <Link className="text-indigo hover:underline" href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p + 1) })}`}>Older</Link>}
+        {p > 0 ? <Link className="text-indigo-soft hover:underline" href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p - 1) })}`}>Newer</Link> : <span />}
+        {(data?.length ?? 0) > PAGE && <Link className="text-indigo-soft hover:underline" href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p + 1) })}`}>Older</Link>}
       </div>
     </div>
   );

@@ -477,7 +477,9 @@ begin
            v.fts, v.embedding
     from public.principle_versions v
     join public.principles p on p.published_version_id = v.id
-    where p.status = 'published'
+    -- The last published version stays live while an edit is in review; withdrawal or
+    -- retirement clears published_version_id and removes it immediately.
+    where p.status not in ('withdrawn', 'retired', 'superseded')
       and public.can_read_knowledge(p.visibility, p.category)
       and (category_filter is null or p.category = category_filter)
       and (p.valid_until is null or p.valid_until >= current_date)
