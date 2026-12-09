@@ -16,8 +16,8 @@ export function navGroups(assistantName: string): NavGroup[] {
       items: [
         i("command", "Command Center", "/app", LayoutDashboard, 1, true),
         i("mentor", `${assistantName} — AI Mentor`, "/app/mentor", MessagesSquare, 1, true),
-        i("decision-lab", "Decision Lab", "/app/decision-lab", FlaskConical, 2),
-        i("debate", "Debate Room", "/app/debate", Swords, 2),
+        i("decision-lab", "Decision Lab", "/app/decision-lab", FlaskConical, 2, true),
+        i("debate", "Debate Room", "/app/debate", Swords, 2, true),
         i("opportunities", "Opportunity Center", "/app/opportunities", Lightbulb, 3),
       ],
     },
@@ -47,8 +47,8 @@ export function navGroups(assistantName: string): NavGroup[] {
     {
       label: "Personal",
       items: [
-        i("journal", "Decision Journal", "/app/journal", NotebookPen, 2),
-        i("mistakes", "Mistake Vault", "/app/mistakes", ShieldAlert, 2),
+        i("journal", "Decision Journal", "/app/journal", NotebookPen, 2, true),
+        i("mistakes", "Mistake Vault", "/app/mistakes", ShieldAlert, 2, true),
         i("saved", "Saved Conversations", "/app/conversations", Bookmark, 1, true),
         i("actions", "Action Center", "/app/actions", ListChecks, 3),
         i("notifications", "Notifications", "/app/notifications", Bell, 3),
