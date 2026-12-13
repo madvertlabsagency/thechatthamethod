@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, MessagesSquare, FlaskConical, Swords, Lightbulb, GraduationCap, BookOpenCheck, Archive,
   Network, Workflow, LineChart, Building2, Siren, ShoppingBag, BarChart3, Map, Calculator, TestTube2,
-  NotebookPen, ShieldAlert, History, Bookmark, ListChecks, Bell, Settings, Layers, Megaphone, type LucideIcon,
+  NotebookPen, ShieldAlert, History, Bookmark, ListChecks, Bell, Settings, Layers, Megaphone, Sunrise, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { key: string; label: string; href: string; icon: LucideIcon; phase: number; available: boolean };
@@ -18,7 +18,7 @@ export function navGroups(assistantName: string): NavGroup[] {
         i("mentor", `${assistantName} — AI Mentor`, "/app/mentor", MessagesSquare, 1, true),
         i("decision-lab", "Decision Lab", "/app/decision-lab", FlaskConical, 2, true),
         i("debate", "Debate Room", "/app/debate", Swords, 2, true),
-        i("opportunities", "Opportunity Center", "/app/opportunities", Lightbulb, 3),
+        i("opportunities", "Opportunity Center", "/app/opportunities", Lightbulb, 3, true),
       ],
     },
     {
@@ -39,12 +39,13 @@ export function navGroups(assistantName: string): NavGroup[] {
       items: [
         i("businesses", "My Businesses", "/app/businesses", Building2, 1, true),
         i("meta-audit", "Meta Funnel Check", "/app/meta-audit", Megaphone, 3, true),
-        i("war-room", "Business War Room", "/app/war-room", Siren, 3),
-        i("orders", "Orders Intelligence", "/app/orders", ShoppingBag, 3),
-        i("analytics", "Performance Analytics", "/app/analytics", BarChart3, 3),
+        i("briefing", "Daily Briefing", "/app/briefing", Sunrise, 3, true),
+        i("war-room", "Business War Room", "/app/war-room", Siren, 3, true),
+        i("orders", "Orders Intelligence", "/app/orders", ShoppingBag, 3, true),
+        i("analytics", "Performance Analytics", "/app/analytics", BarChart3, 3, true),
         i("strategy", "Strategy Builder", "/app/strategy", Map, 3),
-        i("simulators", "Business Simulators", "/app/simulators", Calculator, 3),
-        i("experiments", "Experiments", "/app/experiments", TestTube2, 3),
+        i("simulators", "Business Simulators", "/app/simulators", Calculator, 3, true),
+        i("experiments", "Experiments", "/app/experiments", TestTube2, 3, true),
       ],
     },
     {
@@ -53,8 +54,8 @@ export function navGroups(assistantName: string): NavGroup[] {
         i("journal", "Decision Journal", "/app/journal", NotebookPen, 2, true),
         i("mistakes", "Mistake Vault", "/app/mistakes", ShieldAlert, 2, true),
         i("saved", "Saved Conversations", "/app/conversations", Bookmark, 1, true),
-        i("actions", "Action Center", "/app/actions", ListChecks, 3),
-        i("notifications", "Notifications", "/app/notifications", Bell, 3),
+        i("actions", "Action Center", "/app/actions", ListChecks, 3, true),
+        i("notifications", "Notifications", "/app/notifications", Bell, 3, true),
         i("settings", "Settings", "/app/settings", Settings, 1, true),
       ],
     },

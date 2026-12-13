@@ -281,3 +281,29 @@ export async function savePreferences(_: IState, form: FormData): Promise<IState
   revalidatePath("/app", "layout");
   return { ok: "Saved" };
 }
+
+// ---------- Monitoring rule settings ----------
+export async function saveRule(businessId: string, ruleKey: string, _: IState, form: FormData): Promise<IState> {
+  const user = await requireUser();
+  const { RULES } = await import("@/lib/intel/rules");
+  if (!(ruleKey in RULES)) return { error: "Unknown rule" };
+  const { supabase, biz } = await business(businessId);
+  const defaults = RULES[ruleKey as keyof typeof RULES].params as Record<string, number>;
+  const params: Record<string, number> = {};
+  for (const k of Object.keys(defaults)) {
+    const raw = String(form.get(k) ?? "").trim();
+    if (raw === "") continue;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0) return { error: `Invalid value for ${k}` };
+    params[k] = k === "limitMinor" ? (toMinor(raw, biz.currency) ?? 0) : n;
+  }
+  const cooldown = Number(form.get("cooldown_hours") ?? 24);
+  const { error } = await supabase.from("monitoring_rules").upsert({
+    business_id: biz.id, rule_key: ruleKey, enabled: form.get("enabled") === "on", params,
+    cooldown_hours: Number.isInteger(cooldown) && cooldown >= 1 && cooldown <= 720 ? cooldown : 24, updated_at: new Date().toISOString(),
+  }, { onConflict: "business_id,rule_key" });
+  if (error) return { error: error.message.includes("row-level") ? "You don't have permission to edit this business." : error.message };
+  await monitor(biz.id, user.id);
+  revalidatePath("/app/war-room");
+  return { ok: "Saved. Checks re-ran." };
+}

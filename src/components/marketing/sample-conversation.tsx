@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Badge } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +41,7 @@ const SAMPLES = [
 
 export function SampleConversation({ assistantName }: { assistantName: string }) {
   const [i, setI] = useState(0);
+  const reduce = useReducedMotion();
   const s = SAMPLES[i];
   return (
     <div className="glass rounded-2xl border border-line p-4 md:p-6">
@@ -53,8 +54,8 @@ export function SampleConversation({ assistantName }: { assistantName: string })
         </div>
         <Badge tone="warning">Scripted sample, not a live AI response</Badge>
       </div>
-      <AnimatePresence mode="wait">
-        <motion.div key={i} role="tabpanel" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.25 }} className="space-y-4">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={i} role="tabpanel" initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -4 }} transition={{ duration: reduce ? 0 : 0.25 }} className="space-y-4">
           <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-indigo/15 px-4 py-3 text-sm">{s.q}</div>
           <div className="max-w-[92%] space-y-2 rounded-2xl rounded-bl-md border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-fg-2">
             <p className="text-xs font-medium text-fg">{assistantName}</p>

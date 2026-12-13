@@ -47,6 +47,8 @@ test("protected areas redirect to login", async ({ page }) => {
 
 for (const path of ["/", "/login", "/waitlist", "/ai-disclosure"]) {
   test(`no serious accessibility violations on ${path}`, async ({ page }) => {
+    // Entrance animations fade text in; measure contrast on the settled page (the app honours reduced motion).
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     const serious = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");

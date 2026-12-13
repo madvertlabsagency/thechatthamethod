@@ -55,6 +55,23 @@ Status vocabulary: **Not started** · **In progress** · **Implemented** · **Te
 | Concept Explorer, Q&A library, Relationship Vault | Not started | moved to Phase 3 |
 | AI evaluation dashboard | Not started | eval suite runs from the CLI (`npm run test:eval`) |
 
+## Phase 3 (business intelligence)
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Manual daily metrics + metrics CSV import | Tested | e2e saves a day; unit tests for CSV mapping; empty is not zero |
+| Orders CSV import (Shopify export or simple), no customer PII stored | Tested | unit tests for mapping; Orders page shows KPIs, top products, inventory with days-of-cover |
+| Performance Analytics (30 days vs prior 30, daily charts with gaps, table view) | Tested | e2e + axe |
+| Monitoring rules (11 deterministic rules, per-business thresholds and cooldowns) + War Room triage | Tested | unit tests for rules; e2e for page and settings |
+| Opportunity Center (ranked, qualitative impact) | Implemented | ranking unit-tested; page smoke-tested |
+| Daily Briefing (deterministic) + history + time zone setting | Tested | e2e generates one |
+| Daily server run of monitoring + briefings | Implemented | Vercel Cron once a day (Hobby limit); not continuous |
+| Business Simulators (13 calculators, saved scenarios, 3 checklists) | Tested | unit tests for formulas; e2e saves a scenario |
+| Experiments, Action Center, Notifications (in-app) | Tested | e2e adds a task and an experiment |
+| Command Center: real briefing headline, open warnings, pending decisions | Implemented | |
+| Strategy Builder pages | Not started | engine and schema exist (`src/lib/intel/strategy.ts`) |
+| Briefing by email, browser push | Requires credentials | needs an email provider key (e.g. Resend) |
+
 ## Learning drill and Meta funnel check (added 13 Dec 2026)
 
 | Feature | Status | Notes |
@@ -72,8 +89,7 @@ Status vocabulary: **Not started** · **In progress** · **Implemented** · **Te
 | Feature | Phase | Status |
 | --- | --- | --- |
 | Concept Explorer, Q&A library, Relationship Vault, AI evaluation dashboard | 3 | Not started |
-| Business memory | 3 | Not started (tables exist) |
-| Manual/CSV metric imports, monitoring rules, daily briefing | 3 | Not started |
+| Business memory in mentor context | 3 | Implemented (30-day totals, open alerts, experiments, strategies) |
 | Shopify integration and webhooks | 4 | Not started |
 | Authorized custom voice, TTS | 5 | Not started; requires external approval |
 | Mentor handover experience, public launch | 5 | Not started |
