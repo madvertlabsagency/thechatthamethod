@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, MessagesSquare, FlaskConical, Swords, Lightbulb, GraduationCap, BookOpenCheck, Archive,
   Network, Workflow, LineChart, Building2, Siren, ShoppingBag, BarChart3, Map, Calculator, TestTube2,
-  NotebookPen, ShieldAlert, History, Bookmark, ListChecks, Bell, Settings, Layers, Megaphone, Sunrise, type LucideIcon,
+  NotebookPen, ShieldAlert, History, Bookmark, ListChecks, Bell, Settings, Layers, Megaphone, Sunrise, Plug, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { key: string; label: string; href: string; icon: LucideIcon; phase: number; available: boolean };
@@ -40,6 +40,7 @@ export function navGroups(assistantName: string): NavGroup[] {
         i("businesses", "My Businesses", "/app/businesses", Building2, 1, true),
         i("meta-audit", "Meta Funnel Check", "/app/meta-audit", Megaphone, 3, true),
         i("briefing", "Daily Briefing", "/app/briefing", Sunrise, 3, true),
+        i("integrations", "Integrations", "/app/integrations", Plug, 4, true),
         i("war-room", "Business War Room", "/app/war-room", Siren, 3, true),
         i("orders", "Orders Intelligence", "/app/orders", ShoppingBag, 3, true),
         i("analytics", "Performance Analytics", "/app/analytics", BarChart3, 3, true),

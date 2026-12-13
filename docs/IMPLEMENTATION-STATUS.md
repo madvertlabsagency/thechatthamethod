@@ -72,6 +72,17 @@ Status vocabulary: **Not started** · **In progress** · **Implemented** · **Te
 | Strategy Builder pages | Not started | engine and schema exist (`src/lib/intel/strategy.ts`) |
 | Briefing by email, browser push | Requires credentials | needs an email provider key (e.g. Resend) |
 
+## Phase 4 (live integrations, added 13 Dec 2026)
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Encrypted token storage (AES-256-GCM), single-use OAuth state, token column never readable by browser roles | Tested | unit (round trip, tamper) + integration (column grants, RLS) |
+| Shopify OAuth connect (HMAC-verified), products/orders sync (60 days, then incremental), webhooks (orders, products, uninstall, compliance) | Tested locally / Requires credentials | webhook route e2e-tested with a signed payload (verify, no PII, dedupe, bad signature 401); OAuth and API sync need a real app and store |
+| Meta Ads OAuth (ads_read), ad account choice, daily sync of ad sets, audiences, exclusions, 7-day frequency/spend, post IDs into Meta Funnel Check | Implemented / Requires credentials | mapping unit-tested (lookalike tiers, retargeting, exclusions, budget change); live calls untested until META_APP_ID/SECRET exist |
+| Klaviyo flows (per-business read-only key) + flow coverage check | Implemented / Requires credentials | coverage unit-tested; API untested without a key |
+| Briefing emails (Klaviyo event → flow by default; Resend optional) | Implemented / Requires credentials | needs KLAVIYO_PRIVATE_KEY and a flow in Klaviyo |
+| Daily cron: integration sync → monitoring → briefings → emails | Implemented | once a day on Vercel Hobby; Shopify webhooks give real-time orders |
+
 ## Learning drill and Meta funnel check (added 13 Dec 2026)
 
 | Feature | Status | Notes |
@@ -90,6 +101,5 @@ Status vocabulary: **Not started** · **In progress** · **Implemented** · **Te
 | --- | --- | --- |
 | Concept Explorer, Q&A library, Relationship Vault, AI evaluation dashboard | 3 | Not started |
 | Business memory in mentor context | 3 | Implemented (30-day totals, open alerts, experiments, strategies) |
-| Shopify integration and webhooks | 4 | Not started |
 | Authorized custom voice, TTS | 5 | Not started; requires external approval |
 | Mentor handover experience, public launch | 5 | Not started |

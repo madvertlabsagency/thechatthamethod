@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { processJobs } from "@/lib/knowledge/ingestion";
 import { runAllBusinesses } from "@/lib/intel/engine";
+import { sendBriefingEmails } from "@/lib/intel/briefing-email";
+import { syncAllIntegrations } from "@/lib/integrations/sync-all";
 import { createServiceClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 
@@ -20,10 +22,12 @@ export async function GET(request: Request) {
   const svc = createServiceClient();
   const { data: run } = await svc.from("system_jobs").insert({ name: "process-jobs", status: "running" }).select("id").single();
   try {
-    const results = await processJobs({ maxJobs: 10, timeBudgetMs: 20_000, worker: "cron" });
-    const monitoring = await runAllBusinesses(30_000);
-    await svc.from("system_jobs").update({ status: "succeeded", finished_at: new Date().toISOString(), detail: { processed: results.length, results, monitoring } }).eq("id", run!.id);
-    return Response.json({ processed: results.length, results, monitoring });
+    const results = await processJobs({ maxJobs: 10, timeBudgetMs: 15_000, worker: "cron" });
+    const integrations = await syncAllIntegrations(15_000);
+    const monitoring = await runAllBusinesses(15_000);
+    const emails = await sendBriefingEmails();
+    await svc.from("system_jobs").update({ status: "succeeded", finished_at: new Date().toISOString(), detail: { processed: results.length, results, integrations, monitoring, emails } }).eq("id", run!.id);
+    return Response.json({ processed: results.length, integrations, monitoring, emails });
   } catch (e) {
     await svc.from("system_jobs").update({ status: "failed", finished_at: new Date().toISOString(), detail: { error: (e as Error).message } }).eq("id", run!.id);
     return Response.json({ error: "Job processing failed" }, { status: 500 });

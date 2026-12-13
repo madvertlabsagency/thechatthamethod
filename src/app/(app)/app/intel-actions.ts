@@ -276,7 +276,7 @@ export async function savePreferences(_: IState, form: FormData): Promise<IState
   const hour = Number(form.get("briefing_hour"));
   if (!Number.isInteger(hour) || hour < 0 || hour > 23) return { error: "Choose an hour" };
   const supabase = await createClient();
-  const { error } = await supabase.from("user_preferences").upsert({ user_id: user.id, timezone: tz, briefing_hour: hour, updated_at: new Date().toISOString() });
+  const { error } = await supabase.from("user_preferences").upsert({ user_id: user.id, timezone: tz, briefing_hour: hour, briefing_email: form.get("briefing_email") === "on", updated_at: new Date().toISOString() });
   if (error) return { error: "Could not save" };
   revalidatePath("/app", "layout");
   return { ok: "Saved" };

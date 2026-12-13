@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { selectBusiness } from "@/lib/intel/selection";
 import type { BriefingContent } from "@/lib/intel/briefing";
+import { emailConfigured } from "@/lib/email/send";
 
 export const metadata = { title: "Daily Briefing" };
 const pct = (n: number | null) => (n == null ? "no comparison" : `${n > 0 ? "+" : ""}${n.toFixed(1)}%`);
@@ -18,7 +19,7 @@ export default async function BriefingPage({ searchParams }: { searchParams: Pro
   if (!current) return <IntelShell title="Daily Briefing" businesses={businesses} current={null} />;
   const [{ data: list }, { data: prefs }] = await Promise.all([
     supabase.from("briefings").select("id, for_date, content, created_at").eq("business_id", current.id).order("for_date", { ascending: false }).limit(30),
-    supabase.from("user_preferences").select("timezone, briefing_hour").eq("user_id", user.id).maybeSingle(),
+    supabase.from("user_preferences").select("timezone, briefing_hour, briefing_email").eq("user_id", user.id).maybeSingle(),
   ]);
   const b = (list ?? []).find((x) => x.for_date === sp.date) ?? list?.[0];
   const c = b?.content as BriefingContent | undefined;
@@ -51,7 +52,7 @@ export default async function BriefingPage({ searchParams }: { searchParams: Pro
         </div>
       )}
       {(list ?? []).length > 1 && <Surface className="mt-6 p-5"><SectionTitle>History</SectionTitle><div className="flex flex-wrap gap-2 text-xs">{list!.map((x) => <Link key={x.id} href={`?business=${current.id}&date=${x.for_date}`} className={`rounded-full border px-3 py-1 ${x.id === b?.id ? "border-cyan-300/60" : "border-line text-fg-2"}`}>{x.for_date}</Link>)}</div></Surface>}
-      <Surface className="mt-6 p-5"><SectionTitle>Time zone</SectionTitle><PreferencesForm timezone={prefs?.timezone ?? "Asia/Karachi"} hour={prefs?.briefing_hour ?? 8} /><p className="mt-2 text-xs text-fg-3">Email delivery of the briefing needs an email provider key (not set up yet).</p></Surface>
+      <Surface className="mt-6 p-5"><SectionTitle>Time zone</SectionTitle><PreferencesForm timezone={prefs?.timezone ?? "Asia/Karachi"} hour={prefs?.briefing_hour ?? 8} email={!!prefs?.briefing_email} emailAvailable={emailConfigured()} /><p className="mt-2 text-xs text-fg-3">The email goes out with the daily server run (once a day), not at an exact hour.</p></Surface>
     </IntelShell>
   );
 }

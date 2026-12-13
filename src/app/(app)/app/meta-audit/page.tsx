@@ -29,7 +29,11 @@ export default async function MetaAuditPage({ searchParams }: { searchParams: Pr
       </div>
     );
   }
-  const { data } = await supabase.from("meta_ad_sets").select("*").eq("business_id", current.id).order("funnel_stage").order("created_at");
+  const [{ data }, { data: integ }] = await Promise.all([
+    supabase.from("meta_ad_sets").select("*").eq("business_id", current.id).order("funnel_stage").order("created_at"),
+    supabase.from("integrations").select("status, account_label, last_sync_at, last_error").eq("business_id", current.id).eq("provider", "meta").maybeSingle(),
+  ]);
+  const connected = !!integ && integ.status === "connected";
   const sets = (data ?? []).map((r) => ({ ...r, lookalike_min_pct: r.lookalike_min_pct == null ? null : Number(r.lookalike_min_pct), lookalike_max_pct: r.lookalike_max_pct == null ? null : Number(r.lookalike_max_pct), daily_budget: r.daily_budget == null ? null : Number(r.daily_budget), previous_daily_budget: r.previous_daily_budget == null ? null : Number(r.previous_daily_budget), frequency: r.frequency == null ? null : Number(r.frequency) })) as (AdSet & { notes: string | null })[];
   const findings = auditAdSets(sets);
 
@@ -46,9 +50,15 @@ export default async function MetaAuditPage({ searchParams }: { searchParams: Pr
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-8">
       <PageHeader eyebrow="Business" title="Meta Funnel Check" description="Enter your campaign and ad set structure and the checker flags funnel mistakes: missing exclusions, overlapping lookalike tiers, early retargeting, risky scaling, and retargeting that repeats the TOF ad." actions={<BusinessPicker businesses={businesses} current={current.id} />} />
       {current.is_demo && <Notice tone="warning" className="mb-4" title="Fictional demo data">This business is a fictional demo.</Notice>}
-      <Notice tone="neutral" className="mb-6" title="Manual entry for now">
-        There is no Meta Ads connection yet. Pulling campaigns automatically needs a Meta app with ads_read access and your approval to connect it, so for now you enter ad sets here. Checks are deterministic rules with no AI cost; each one says where its rule comes from.
-      </Notice>
+      {connected ? (
+        <Notice tone="success" className="mb-6" title={`Live from Meta: ${integ!.account_label ?? "ad account"}`}>
+          Synced {integ!.last_sync_at ? new Date(integ!.last_sync_at).toLocaleString("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" }) + " PKT" : "not yet"}. Ad sets marked &quot;Meta&quot; refresh daily and from <Link href={`/app/integrations?business=${current.id}`} className="text-cyan-300 hover:underline">Integrations</Link>. Audience sizes aren&apos;t provided by Meta for saved targeting, so size-based checks use lookalike source sizes only.
+        </Notice>
+      ) : (
+        <Notice tone="neutral" className="mb-6" title="Manual entry until Meta is connected">
+          Connect Meta in <Link href={`/app/integrations?business=${current.id}`} className="text-cyan-300 hover:underline">Integrations</Link> to pull campaigns automatically, or enter ad sets here. Checks are deterministic rules with no AI cost; each one says where its rule comes from.
+        </Notice>
+      )}
 
       <section aria-labelledby="findings" className="mb-8">
         <SectionTitle aside={<span className="text-xs text-fg-3">{sets.filter((s) => s.status === "active").length} active ad set(s) checked</span>}><span id="findings">Findings</span></SectionTitle>
@@ -84,15 +94,15 @@ export default async function MetaAuditPage({ searchParams }: { searchParams: Pr
               <tbody>
                 {sets.map((s) => (
                   <tr key={s.id} className="border-t border-line align-top">
-                    <td className="px-3 py-2" dir="auto"><p>{s.campaign_name}</p><p className="text-xs text-fg-3">{s.ad_set_name}</p></td>
+                    <td className="px-3 py-2" dir="auto"><p>{s.campaign_name}{(s as unknown as { source: string }).source === "meta" && <Badge tone="indigo" className="ml-2">Meta</Badge>}</p><p className="text-xs text-fg-3">{s.ad_set_name}</p></td>
                     <td className="px-3 py-2 uppercase">{s.funnel_stage}</td>
                     <td className="px-3 py-2">{s.objective}</td>
                     <td className="px-3 py-2">{AUD[s.audience_type]}{s.audience_type === "lookalike" && <span className="block text-xs text-fg-3">{s.lookalike_source ?? "?"} {s.lookalike_min_pct ?? "?"}–{s.lookalike_max_pct ?? "?"}%</span>}</td>
                     <td className="px-3 py-2 text-xs">{s.excludes.length ? s.excludes.join(", ") : <span className="text-fg-3">none</span>}</td>
                     <td className="px-3 py-2 tabular-nums">{s.daily_budget ?? "—"}{s.previous_daily_budget != null && <span className="block text-xs text-fg-3">was {s.previous_daily_budget}</span>}</td>
                     <td className="px-3 py-2 tabular-nums">{s.frequency ?? "—"}</td>
-                    <td className="px-3 py-2"><form action={toggleAdSet}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="to" value={s.status === "active" ? "paused" : "active"} /><button className="text-xs text-fg-2 hover:text-fg">{s.status}</button></form></td>
-                    <td className="px-3 py-2"><form action={deleteAdSet}><input type="hidden" name="id" value={s.id} /><button className="text-xs text-fg-3 hover:text-critical" aria-label={`Delete ${s.ad_set_name}`}>Delete</button></form></td>
+                    <td className="px-3 py-2">{(s as unknown as { source: string }).source === "meta" ? <span className="text-xs text-fg-2">{s.status}</span> : <form action={toggleAdSet}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="to" value={s.status === "active" ? "paused" : "active"} /><button className="text-xs text-fg-2 hover:text-fg">{s.status}</button></form>}</td>
+                    <td className="px-3 py-2">{(s as unknown as { source: string }).source !== "meta" && <form action={deleteAdSet}><input type="hidden" name="id" value={s.id} /><button className="text-xs text-fg-3 hover:text-critical" aria-label={`Delete ${s.ad_set_name}`}>Delete</button></form>}</td>
                   </tr>
                 ))}
               </tbody>

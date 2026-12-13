@@ -39,3 +39,17 @@ describe("meta ad sets", () => {
     expect((await learner.client.from("meta_ad_sets").insert({ ...row, excludes: ["bogus"] })).error).not.toBeNull();
   });
 });
+
+describe("integrations", () => {
+  it("members can see status but never the stored token; users cannot write rows", async () => {
+    const { data: biz } = await learner.client.from("businesses").insert({ organization_id: learner.orgId, brand_name: "Live Store", created_by: learner.id }).select("id").single();
+    expect((await admin.from("integrations").insert({ business_id: biz!.id, provider: "shopify", account_ref: `${uniq("live").toLowerCase()}.myshopify.com`, secret_ciphertext: "v1.x.y.z" })).error).toBeNull();
+    expect((await learner.client.from("integrations").select("provider, status").eq("business_id", biz!.id)).data).toHaveLength(1);
+    expect((await learner.client.from("integrations").select("secret_ciphertext").eq("business_id", biz!.id)).error).not.toBeNull();
+    expect((await learner.client.from("integrations").select("*").eq("business_id", biz!.id)).error).not.toBeNull();
+    expect((await other.client.from("integrations").select("provider").eq("business_id", biz!.id)).data).toEqual([]);
+    expect((await learner.client.from("integrations").insert({ business_id: biz!.id, provider: "meta" })).error).not.toBeNull();
+    expect((await learner.client.from("oauth_states").select("state")).error).not.toBeNull();
+    expect((await learner.client.from("webhook_events").select("id")).error).not.toBeNull();
+  });
+});

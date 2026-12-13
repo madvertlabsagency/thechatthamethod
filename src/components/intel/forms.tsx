@@ -117,13 +117,14 @@ export function ExperimentUpdateForm({ e }: { e: { id: string; status: string; o
   );
 }
 
-export function PreferencesForm({ timezone, hour }: { timezone: string; hour: number }) {
+export function PreferencesForm({ timezone, hour, email = false, emailAvailable = false }: { timezone: string; hour: number; email?: boolean; emailAvailable?: boolean }) {
   const [state, action] = useActionState(savePreferences, undefined as IState);
   const zones = ["Asia/Karachi", "Asia/Dubai", "Asia/Riyadh", "Europe/London", "America/New_York", "America/Chicago", "America/Los_Angeles", "Australia/Sydney", "UTC"];
   return (
     <form action={action} className="flex flex-wrap items-end gap-3">
       <Field label="Time zone" htmlFor="tz"><Select id="tz" name="timezone" defaultValue={timezone}>{[...new Set([timezone, ...zones])].map((z) => <option key={z}>{z}</option>)}</Select></Field>
       <Field label="Preferred briefing hour" htmlFor="bh"><Select id="bh" name="briefing_hour" defaultValue={String(hour)}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</Select></Field>
+      <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="briefing_email" defaultChecked={email} disabled={!emailAvailable} className="accent-cyan-400" />Email me the daily briefing{!emailAvailable && <span className="text-xs text-fg-3">(email not set up on the server)</span>}</label>
       <SubmitButton size="sm" variant="secondary">Save</SubmitButton>
       <FormMessage state={state} />
     </form>

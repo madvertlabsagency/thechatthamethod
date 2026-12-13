@@ -33,6 +33,14 @@ const serverSchema = z.object({
   SHOPIFY_APP_URL: z.string().optional(),
   SHOPIFY_API_VERSION: z.string().optional(),
 
+  META_APP_ID: z.string().optional(),
+  META_APP_SECRET: z.string().optional(),
+  META_API_VERSION: z.string().regex(/^v\d+\.\d+$/).default("v26.0"),
+  EMAIL_PROVIDER: z.enum(["klaviyo", "resend"]).default("klaviyo"),
+  KLAVIYO_PRIVATE_KEY: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
+
   CREDENTIAL_ENCRYPTION_KEY: z.string().optional(),
   CRON_SECRET: z.string().min(16).optional(),
   MONTHLY_AI_BUDGET_USD: z.coerce.number().nonnegative().default(20),
@@ -52,7 +60,11 @@ let cached: ServerEnv | null = null;
 /** Validated server environment. Throws a readable error listing missing/invalid variables. */
 export function env(): ServerEnv {
   if (cached) return cached;
-  const parsed = serverSchema.safeParse(process.env);
+  // Accept Shopify's own names for the app credentials as aliases.
+  const raw = { ...process.env };
+  raw.SHOPIFY_CLIENT_ID ||= raw.SHOPIFY_API_KEY;
+  raw.SHOPIFY_CLIENT_SECRET ||= raw.SHOPIFY_API_SECRET;
+  const parsed = serverSchema.safeParse(raw);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid environment configuration:\n${issues}\nSee .env.example.`);
