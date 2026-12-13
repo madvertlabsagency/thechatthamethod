@@ -11,7 +11,8 @@ import { allowedTransitions, type KnowledgeStatus } from "@/lib/knowledge/workfl
 import { aiConfigured } from "@/lib/env";
 import { formatDateTime } from "@/lib/utils";
 import { ExtractedItemCard, ManualTextForm, SourceMetaForm } from "./source-forms";
-import { deleteSource, requeueAnalysis } from "../../actions";
+import { deleteFlashcard, deleteSource, requeueAnalysis } from "../../actions";
+import { AddFlashcardForm, MakeFlashcardsButton } from "./flashcards";
 
 export default async function SourceDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ edit?: string }> }) {
   const { id } = await params;
@@ -28,6 +29,7 @@ export default async function SourceDetail({ params, searchParams }: { params: P
     supabase.from("principles").select("id, code, title, status").eq("original_source_id", id),
     supabase.from("source_chunks").select("id", { count: "exact", head: true }).eq("source_id", id),
   ]);
+  const { data: cards } = await supabase.from("flashcards").select("id, front, back").eq("source_id", id).order("created_at");
   const file = files?.[0];
   const canEdit = hasRole(user, EDITORS);
   const allowed = allowedTransitions(s.status as KnowledgeStatus, { editor: canEdit, mentor: hasRole(user, ["mentor_reviewer"]) });
@@ -105,6 +107,19 @@ export default async function SourceDetail({ params, searchParams }: { params: P
             {canEdit && <Button asChild size="sm" variant="secondary" className="mt-4"><Link href={`/admin/principles/new?source=${id}`}>Create principle manually</Link></Button>}
           </Surface>
 
+          <Surface className="p-5">
+            <SectionTitle aside={<span className="text-xs text-fg-3">{cards?.length ?? 0} cards</span>}>Flashcards</SectionTitle>
+            <p className="mb-3 text-xs text-fg-3">Learners see these in Flashcards only after this source is published. Cards come straight from the extracted concepts, Q&amp;A and mistakes, with no extra AI call.</p>
+            {canEdit && <div className="mb-4 space-y-4"><MakeFlashcardsButton sourceId={id} /><details><summary className="cursor-pointer text-xs text-fg-2">Add a card by hand</summary><div className="mt-2"><AddFlashcardForm sourceId={id} /></div></details></div>}
+            <ul className="space-y-2 text-sm">
+              {(cards ?? []).map((c) => (
+                <li key={c.id} className="flex items-start justify-between gap-3 border-b border-line pb-2 last:border-0">
+                  <div dir="auto"><p className="font-medium">{c.front}</p><p className="mt-1 whitespace-pre-line text-xs text-fg-2">{c.back}</p></div>
+                  {canEdit && <form action={deleteFlashcard}><input type="hidden" name="id" value={c.id} /><button className="text-xs text-fg-3 hover:text-critical" aria-label="Delete card">Delete</button></form>}
+                </li>
+              ))}
+            </ul>
+          </Surface>
           <Surface className="p-5">
             <SectionTitle>Principles from this source</SectionTitle>
             {principles?.length ? (

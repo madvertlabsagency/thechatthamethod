@@ -185,3 +185,41 @@ export async function deleteSource(id: string) {
   await audit({ actorId: user.id, action: "knowledge.source_deleted", targetType: "source", targetId: id });
   revalidatePath("/admin/knowledge/sources");
 }
+
+/** Deterministic flashcards from a source's extracted concepts, Q&A and mistakes (no AI call). Rejected items are skipped. */
+export async function makeFlashcards(sourceId: string): Promise<ActionState> {
+  const user = await requireRole(EDITORS);
+  const supabase = await createClient();
+  const { cardFromExtracted } = await import("@/lib/learning/cards");
+  const { data: items } = await supabase.from("extracted_items").select("id, item_type, payload, source_reference, status").eq("source_id", uuid.parse(sourceId)).in("item_type", ["concept", "qa", "mistake"]).neq("status", "rejected");
+  const { data: src } = await supabase.from("knowledge_sources").select("title").eq("id", sourceId).single();
+  const rows = (items ?? []).flatMap((it) => {
+    const c = cardFromExtracted(it.item_type, it.payload as Record<string, unknown>);
+    return c ? [{ source_id: sourceId, extracted_item_id: it.id, topic: src?.title?.slice(0, 120) ?? null, front: c.front.slice(0, 600), back: c.back.slice(0, 4000), created_by: user.id }] : [];
+  });
+  if (!rows.length) return { error: "No concepts, Q&A or mistakes extracted from this source yet. Run the analysis first." };
+  const { error, count } = await supabase.from("flashcards").upsert(rows, { onConflict: "extracted_item_id", ignoreDuplicates: true, count: "exact" });
+  if (error) return { error: error.message };
+  await audit({ actorId: user.id, action: "learning.flashcards_created", targetType: "source", targetId: sourceId, metadata: { count: count ?? rows.length } });
+  revalidatePath(`/admin/knowledge/sources/${sourceId}`);
+  return { ok: `${count ?? rows.length} flashcard(s) ready. Learners see them once this source is published.` };
+}
+
+export async function addFlashcard(sourceId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const user = await requireRole(EDITORS);
+  const p = z.object({ front: z.string().trim().min(3).max(600), back: z.string().trim().min(1).max(4000) }).safeParse({ front: form.get("front"), back: form.get("back") });
+  if (!p.success) return { error: "Front needs at least 3 characters and back can't be empty." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("flashcards").insert({ source_id: uuid.parse(sourceId), ...p.data, created_by: user.id });
+  if (error) return { error: error.message };
+  revalidatePath(`/admin/knowledge/sources/${sourceId}`);
+  return { ok: "Flashcard added" };
+}
+
+export async function deleteFlashcard(form: FormData) {
+  await requireRole(EDITORS);
+  const supabase = await createClient();
+  const id = uuid.parse(form.get("id"));
+  const { data } = await supabase.from("flashcards").delete().eq("id", id).select("source_id").maybeSingle();
+  if (data?.source_id) revalidatePath(`/admin/knowledge/sources/${data.source_id}`);
+}

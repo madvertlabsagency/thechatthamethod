@@ -55,6 +55,18 @@ Status vocabulary: **Not started** · **In progress** · **Implemented** · **Te
 | Concept Explorer, Q&A library, Relationship Vault | Not started | moved to Phase 3 |
 | AI evaluation dashboard | Not started | eval suite runs from the CLI (`npm run test:eval`) |
 
+## Learning drill and Meta funnel check (added 13 Dec 2026)
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Explicit Data API grants (migration 0900) | Tested | new Supabase projects grant nothing by default; reproduced the `permission denied` failure locally, fixed, 32/32 integration tests |
+| Flashcards from published principles (generated) and from a source's extracted concepts / Q&A / mistakes (stored) | Tested | no AI call; learners see source cards only after the source is published (integration test) |
+| Spaced repetition (SM-2 variant, 4 grades) with per-user private state | Tested | unit tests for scheduling; RLS test for privacy; e2e reveal and grade |
+| "Apply to my business" tutor | Implemented | opens the mentor with the card and the business details; one budget-guarded AI message; answer quality depends on approved knowledge |
+| Meta Funnel Check (manual ad-set entry, deterministic rules) | Tested | rules: TOF exclusions, early retargeting, retargeting without TOF, lookalike overlap and source size, scaling step and saturation, small retargeting scaling, engagement post ID reuse, retargeting repeating TOF ad; each finding states its basis |
+| Meta Ads API connection (pull campaigns automatically) | Requires credentials | needs a Meta app with ads_read, app review and the owner's OAuth approval |
+| Rule thresholds tied to approved principles | Not started | thresholds are labelled defaults until matching principles are approved |
+
 ## Later phases
 
 | Feature | Phase | Status |

@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, MessagesSquare, FlaskConical, Swords, Lightbulb, GraduationCap, BookOpenCheck, Archive,
   Network, Workflow, LineChart, Building2, Siren, ShoppingBag, BarChart3, Map, Calculator, TestTube2,
-  NotebookPen, ShieldAlert, History, Bookmark, ListChecks, Bell, Settings, type LucideIcon,
+  NotebookPen, ShieldAlert, History, Bookmark, ListChecks, Bell, Settings, Layers, Megaphone, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { key: string; label: string; href: string; icon: LucideIcon; phase: number; available: boolean };
@@ -25,6 +25,7 @@ export function navGroups(assistantName: string): NavGroup[] {
       label: "Learning",
       items: [
         i("academy", "Academy", "/app/academy", GraduationCap, 2, true),
+        i("flashcards", "Flashcards", "/app/flashcards", Layers, 2, true),
         i("principles", "Principles Library", "/app/principles", BookOpenCheck, 1, true),
         i("cases", "Case Study Vault", "/app/case-studies", Archive, 2, true),
         i("concepts", "Concept Explorer", "/app/concepts", Network, 2),
@@ -37,6 +38,7 @@ export function navGroups(assistantName: string): NavGroup[] {
       label: "Business",
       items: [
         i("businesses", "My Businesses", "/app/businesses", Building2, 1, true),
+        i("meta-audit", "Meta Funnel Check", "/app/meta-audit", Megaphone, 3, true),
         i("war-room", "Business War Room", "/app/war-room", Siren, 3),
         i("orders", "Orders Intelligence", "/app/orders", ShoppingBag, 3),
         i("analytics", "Performance Analytics", "/app/analytics", BarChart3, 3),
